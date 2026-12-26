@@ -23,7 +23,7 @@ open(sys.argv[2], 'w', encoding='ascii', newline='\n').write(
     ''.join(c if ord(c) < 128 else ''.join('\\%03o' % b for b in c.encode()) for c in s))
 P
   "$BIN/clang" -target arm64-apple-ios17.0 -mcpu=apple-a13 -O2 -ffreestanding -nostdlibinc \
-    -fno-stack-protector -Iinclude -Isrc -Wno-everything -c "$W/in.m" -o "$W/o.o"
+    -fno-stack-protector -Iinclude -Isrc -Wno-everything ${CFLAGS:-} -c "$W/in.m" -o "$W/o.o"
   "$BIN/llvm-nm" -u "$W/o.o" | awk '{print $NF}' > "$W/undefined"
   grep -vE "$OBJC" "$W/undefined" > "$W/names" || true
   local libs=("$W/system.tbd" "$W/objc.tbd") f=/System/Library/Frameworks x

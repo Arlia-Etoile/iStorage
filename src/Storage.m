@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Settings > General > iPhone Storage: uninstall, clear data and clear cache for each app in one row, where the app keeps its files (a tap opens
-// the folder in Files), what System Data is made of with a clean button, and Apple Intelligence's models under iOS.
+// Settings > General > iPhone Storage: offload, storage and uninstall for each app in one row, with clearing its data or cache on a page of its
+// own; where the app keeps its files (a tap opens the folder in Files), what System Data is made of with a clean button, and Apple Intelligence's models under iOS.
 #import <Foundation/Foundation.h>
 #include "c.h"
 #include "stopapp.h"
 #include "prefs.h"
 #include "storage_core.h"
+#include "cleanlist.h"
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wobjc-method-access"
 #pragma clang diagnostic error "-Wincompatible-pointer-types"
 typedef struct { double x, y, w, h; } Rc; typedef struct { double w, h; } Sz2; typedef struct { double t, l, b, r; } In;
 @interface NSObject (Any)
--(id)autorelease; -(id)new; -(long)longValue; -(unsigned long)length; -(id)stringByDeletingLastPathComponent; -(long)integerValue; -(BOOL)isEqualToString:(id)s; -(BOOL)hasPrefix:(id)s; - (BOOL)hasSuffix:(id)x; - (id)stringByDeletingPathExtension; -(id)stringWithUTF8String:(const char *)s; -(id)path; -(id)absoluteString; -(id)fileURLWithPath:(id)p isDirectory:(BOOL)d; -(id)URLWithString:(id)s;
+-(id)autorelease; -(id)new; -(id)copy; -(long)longValue; -(unsigned long)length; -(id)stringByDeletingLastPathComponent; -(long)integerValue; -(BOOL)isEqualToString:(id)s; -(BOOL)hasPrefix:(id)s; - (BOOL)hasSuffix:(id)x; - (id)stringByDeletingPathExtension; -(id)stringWithUTF8String:(const char *)s; -(id)path; -(id)absoluteString; -(id)fileURLWithPath:(id)p isDirectory:(BOOL)d; -(id)URLWithString:(id)s;
 -(id)stringByAppendingString:(id)s; -(id)stringByAppendingPathComponent:(id)s; -(id)lastPathComponent; -(id)stringByReplacingOccurrencesOfString:(id)a withString:(id)b; -(id)substringFromIndex:(unsigned long)i; -(id)componentsJoinedByString:(id)s;
 -(id)array; -(id)dictionary; -(void)addObject:(id)o; -(void)removeObject:(id)o; -(BOOL)containsObject:(id)o; -(id)firstObject; -(id)allKeys; -(id)sortedArrayUsingSelector:(SEL)s; -(id)subviews; -(id)viewControllers;
 -(id)preferredLanguages; -(id)bundleWithPath:(id)p; -(id)localizedStringForKey:(id)k value:(id)v table:(id)t; -(id)stringFromByteCount:(long)n countStyle:(long)s; -(id)contentsOfDirectoryAtPath:(id)p error:(id *)e; -(id)defaultManager;
@@ -26,7 +27,7 @@ typedef struct { double x, y, w, h; } Rc; typedef struct { double w, h; } Sz2; t
 -(id)systemImageNamed:(id)n; -(id)initWithImage:(id)i; -(void)setTintColor:(id)c; -(void)setContentMode:(long)m; -(id)initWithTarget:(id)t action:(SEL)a; -(void)addGestureRecognizer:(id)g; -(long)state; -(void)setHidden:(BOOL)b; -(void)setAccessibilityLabel:(id)s;
 -(id)alertControllerWithTitle:(id)t message:(id)m preferredStyle:(long)s; -(id)actionWithTitle:(id)t style:(long)s handler:(void *)b; -(void)addAction:(id)a; -(void)presentViewController:(id)v animated:(BOOL)a completion:(void *)b; -(void)dismissViewControllerAnimated:(BOOL)a completion:(void *)b; -(id)initWithRootViewController:(id)v; -(id)initWithBarButtonSystemItem:(long)i target:(id)t action:(SEL)a; -(void)setRightBarButtonItem:(id)b; -(id)presentedViewController;
 -(Sz2)contentSize; -(In)contentInset; -(void)setContentInset:(In)i; -(long)numberOfSections; -(long)numberOfItemsInSection:(long)s; -(id)collectionViewLayout; -(id)indexPathForItem:(long)i inSection:(long)s; -(id)layoutAttributesForItemAtIndexPath:(id)p; -(id)delegate; -(void)collectionView:(id)c performPrimaryActionForItemAtIndexPath:(id)p; -(BOOL)respondsToSelector:(SEL)s;
--(void)collectionView:(id)c didSelectItemAtIndexPath:(id)p; -(BOOL)isKindOfClass:(Class)c; -(void)setNeedsLayout; -(BOOL)isDescendantOfView:(id)v; -(BOOL)writeToFile:(id)p atomically:(BOOL)b; -(id)table; -(void)setButtonSize:(long)s; -(void)setContentInsets:(In)i; -(void)setTitleLineBreakMode:(long)m; -(id)specifiers; -(id)properties; -(id)identifier; -(id)appIdentifier; -(id)applicationProxyForIdentifier:(id)i; -(void)setTableFooterView:(id)v; -(void)deleteApp; -(BOOL)removeAllowed; -(void)removeObjectAtIndex:(unsigned long)i; -(BOOL)isHidden; -(long)cellType;
+-(void)collectionView:(id)c didSelectItemAtIndexPath:(id)p; -(BOOL)isKindOfClass:(Class)c; -(void)setNeedsLayout; -(BOOL)isDescendantOfView:(id)v; -(BOOL)writeToFile:(id)p atomically:(BOOL)b; -(id)table; -(void)setButtonSize:(long)s; -(void)setContentInsets:(In)i; -(void)setTitleLineBreakMode:(long)m; -(id)specifiers; -(id)properties; -(id)identifier; -(id)appIdentifier; -(id)applicationProxyForIdentifier:(id)i; -(void)setTableFooterView:(id)v; -(void)deleteApp; -(BOOL)removeAllowed; -(void)removeObjectAtIndex:(unsigned long)i; -(BOOL)isHidden; -(long)cellType; -(void)demoteApp; -(void)reinstallApp; -(long)staticSize; -(BOOL)isDemotable; -(BOOL)isDemoted; -(BOOL)boolForKey:(id)k; -(void)setBool:(BOOL)b forKey:(id)k; -(void)removeObjectForKey:(id)k; -(void)pushViewController:(id)v animated:(BOOL)a; -(id)_applicationIconImageForBundleIdentifier:(id)b format:(int)f scale:(double)s; -(id)window; -(id)mutableCopy;
 @end
 #define C(n) ((id)objc_getClass(#n))
 #define N(i, n) ((id)[(i) objectAtIndex:(n)])
@@ -45,6 +46,11 @@ static void lg(const char *f, id a, id b, id c, long n) { FILE *o = fopen("/var/
 static BOOL zh;
 static id str(const char *c) { return [C(NSString) stringWithUTF8String:c ? c : ""]; }
 #define L(en, cn) str(zh ? cn : en)
+#ifdef DBG
+#define LOGID(d, t) lg("spec", d, 0, 0, t)
+#else
+#define LOGID(d, t)
+#endif
 static id cat(id a, id b) { return [a stringByAppendingString:b]; }
 static id bytes(long n) { return [C(NSByteCountFormatter) stringFromByteCount:n countStyle:0]; }
 static id canon(id p) { return p && [p hasPrefix:@"/var/"] ? cat(@"/private", p) : p; }
@@ -63,16 +69,7 @@ static void *blk(Fn f, void *c) { static struct { unsigned long r, size; } d = {
 static long sizeOf(char *p, size_t n) { struct st64 st; if (lstat(p, &st)) return 0; long r = st.blocks * 512; if (!DIR_(st.mode)) return r; void *d = opendir(p); if (!d) return r; struct dirent_ *e;
   while ((e = readdir(d))) { size_t l = e->nl; if (!strcmp(e->name, ".") || !strcmp(e->name, "..") || n + l + 2 > 3000) continue; p[n] = '/'; memcpy(p + n + 1, e->name, l + 1); r += sizeOf(p, n + 1 + l); p[n] = 0; } closedir(d); return r; }
 static long size(id path) { char *b = malloc(3100); const char *c = [path UTF8String]; size_t n = strlen(c); long r = 0; if (n < 1000) { memcpy(b, c, n + 1); r = sizeOf(b, n); } free(b); return r; }
-// Deletes what is in a folder and, if asked, the folder. Links go themselves, never what they point to. pick may spare a name.
-typedef BOOL (*Pick)(const char *path, const char *name, struct st64 *st); static int failed; static long freed;
-static void wipe(char *p, size_t n, BOOL self, Pick pick) { struct st64 st; if (lstat(p, &st)) return;
-  if (DIR_(st.mode)) { void *d = opendir(p); struct dirent_ *e; char **a = 0; int k = 0, room = 0;
-    if (d) { while ((e = readdir(d))) { if (!strcmp(e->name, ".") || !strcmp(e->name, "..") || n + e->nl + 2 > 3000) continue; if (k == room) { char **b = malloc((room = room * 2 + 32) * sizeof *b); if (a) { memcpy(b, a, k * sizeof *b); free(a); } a = b; } a[k++] = strdup(e->name); } closedir(d); }
-    for (int i = 0; i < k; ++i) { size_t l = strlen(a[i]); p[n] = '/'; memcpy(p + n + 1, a[i], l + 1); struct st64 q; if (!lstat(p, &q) && (!pick || pick(p, a[i], &q))) wipe(p, n + 1 + l, 1, pick); p[n] = 0; free(a[i]); } if (a) free(a);
-    if (self && rmdir(p) && !pick) ++failed; }
-  else if (self) { if (unlink(p)) ++failed; else if (st.nlink < 2) freed += st.blocks * 512; } }
-static void empty(id path, BOOL self, Pick pick) { const char *c = [path UTF8String]; size_t n = strlen(c); if (n < 20 || n > 1000 || strstr(c, "/../")) return; char *b = malloc(3100); memcpy(b, c, n + 1); wipe(b, n, self, pick); free(b); }
-static BOOL notMeta(const char *p, const char *n, struct st64 *st) { return strcmp(n, ".com.apple.mobile_container_manager.metadata.plist") != 0; }
+static int failed; static long freed;
 
 // Apps
 struct app { id name, ident, bundle, data, plugs /* containers of extensions */, groups /* own: path */, gids, shared /* path */, sharedWith, misc, kin /* identifiers of extensions */; BOOL kept; };
@@ -85,11 +82,16 @@ static struct app *lookAt(id proxy) { struct app *a = calloc(1, sizeof *a); a->i
   id g = [proxy groupContainerURLs], k = [g allKeys], all = apps(); for (unsigned long i = 0, n = [k count]; i < n; ++i) { id gid = N(k, i), q = canon([[g objectForKey:gid] path]); if (!q || !owned(q, gid)) continue; if ([gid isEqualToString:KEPTGROUP]) { a->kept = 1; continue; }
     BOOL other = 0; for (unsigned long j = 0, m = [all count]; j < m; ++j) { id o = N(all, j); if ([[o bundleIdentifier] isEqualToString:a->ident] || ![[o groupContainerURLs] objectForKey:gid]) continue; other = 1; id on = [o localizedName]; if (on && ![a->sharedWith containsObject:on]) [a->sharedWith addObject:on]; }
     if (other) [a->shared addObject:q]; else { [a->groups addObject:q]; [a->gids addObject:gid]; } }
-  static const char *m[][2] = { { "Caches/", "" }, { "Preferences/", ".plist" }, { "Saved Application State/", ".savedState" }, { "SplashBoard/Snapshots/", "" }, { "HTTPStorages/", "" }, { "WebKit/", "" }, { "Cookies/", ".binarycookies" }, { "Application Support/", "" } };
-  for (int i = 0; i < 8; ++i) { id q = cat(cat(cat(@"/private/var/mobile/Library/", str(m[i][0])), a->ident), str(m[i][1])); if (there(q)) [a->misc addObject:q]; } return a; }
+  static const char *m[][2] = { { "Caches/", "" }, { "Logs/", "" }, { "Preferences/", ".plist" }, { "Saved Application State/", ".savedState" }, { "SplashBoard/Snapshots/", "" }, { "HTTPStorages/", "" }, { "WebKit/", "" }, { "Cookies/", ".binarycookies" }, { "Application Support/", "" } };
+  for (int i = 0; i < 9; ++i) { id q = cat(cat(cat(@"/private/var/mobile/Library/", str(m[i][0])), a->ident), str(m[i][1])); if (there(q)) [a->misc addObject:q]; } return a; }
 static void remake(id data) { static const char *d[] = { "Documents", "Library", "Library/Caches", "Library/Preferences", "SystemData", "tmp" }; for (int i = 0; i < 6; ++i) mkdir([[data stringByAppendingPathComponent:str(d[i])] UTF8String], 0755); }
-static id extraKey(struct app *a) { return cat(@"iDroidStorage.extra.", a->ident); }
-static id whole(struct app *a, id key) { if ([key hasPrefix:@"D/"]) return a->data ? [a->data stringByAppendingPathComponent:[key substringFromIndex:2]] : 0; for (unsigned long i = 0; i < [a->gids count]; ++i) { id h = cat(cat(@"G:", N(a->gids, i)), @"/"); if ([key hasPrefix:h]) return [N(a->groups, i) stringByAppendingPathComponent:[key substringFromIndex:[h length]]]; } return 0; }
+static BOOL ofApp(struct app *a, id key) { const char *k = key ? [key UTF8String] : 0; if (!k || k[0] == '/' || k[1] != ':') return 0; for (int i = -1; i < (int)([a->kin count] + [a->gids count]); ++i) { int n = i - (int)[a->kin count]; id o = i < 0 ? a->ident : n < 0 ? N(a->kin, i) : N(a->gids, n); char b[600]; snprintf(b, sizeof b, "%c:%.500s/", i < 0 ? 'D' : n < 0 ? 'X' : 'G', [o UTF8String]); if (cl_starts(k, b)) return 1; } return 0; }
+static id pickedFrom(struct app *a, struct cl c) { id r = [C(NSMutableArray) array]; for (unsigned long i = 0; i < [c.items count]; ++i) if (ofApp(a, N(c.items, i))) [r addObject:N(c.items, i)]; return r; }
+static id picked(struct app *a) { return pickedFrom(a, cl_load()); }
+static void moveOld(struct app *a) { id u = [C(NSUserDefaults) standardUserDefaults], k = cat(@"iDroidStorage.extra.", a->ident), l = [u arrayForKey:k]; if (!l) return;
+  struct cl c = cl_load(); int changed = 0;
+  for (unsigned long i = 0; i < [l count]; ++i) { id o = N(l, i); if (![o isKindOfClass:objc_getClass("NSString")]) continue; id nk = [o hasPrefix:@"D/"] ? cat(cat(cat(@"D:", a->ident), @"/"), [o substringFromIndex:2]) : o; char p[1400]; if (cl_path(nk, p) && cl_allowed(p) && !cl_has(c, nk)) { [c.items addObject:nk]; changed = 1; } }
+  if (!changed || cl_save(c)) [u removeObjectForKey:k]; } // from before the list was shared
 
 // Looks
 static id label(id text, id style, id color, long lines) { id l = [[C(UILabel) new] autorelease]; [l setText:text]; [l setFont:[C(UIFont) preferredFontForTextStyle:style]]; [l setTextColor:color]; [l setNumberOfLines:lines]; return l; }
@@ -111,8 +113,9 @@ static id row(id card, id title, id sub, id value, id mark, id color, Fn f, void
 struct page { id vc, cv, tv, box; struct app *a; int rows; struct row r[64]; long total; double base; Sz2 seen; double wide, high; int stale; }; static struct page *cur;
 static void nothing(void *c, id x) {}
 static id top(id vc) { id p; while ((p = [vc presentedViewController])) vc = p; return vc; }
-static void say(id title, id msg) { if (!cur) return; id a = [C(UIAlertController) alertControllerWithTitle:title message:msg preferredStyle:1]; [a addAction:[C(UIAlertAction) actionWithTitle:L("OK", "好") style:1 handler:0]]; [top(cur->vc) presentViewController:a animated:1 completion:0]; }
-static void ask(id title, id msg, id yes, Fn f, void *c, id also, Fn g) { id a = [C(UIAlertController) alertControllerWithTitle:title message:msg preferredStyle:1]; [a addAction:[C(UIAlertAction) actionWithTitle:L("Cancel", "取消") style:1 handler:0]]; [a addAction:[C(UIAlertAction) actionWithTitle:yes style:2 handler:blk(f, c)]]; if (also) [a addAction:[C(UIAlertAction) actionWithTitle:also style:2 handler:blk(g, c)]]; [top(cur->vc) presentViewController:a animated:1 completion:0]; }
+static id host(void) { id n = [cur->vc navigationController]; return top(n ? n : cur->vc); }
+static void say(id title, id msg) { if (!cur) return; id a = [C(UIAlertController) alertControllerWithTitle:title message:msg preferredStyle:1]; [a addAction:[C(UIAlertAction) actionWithTitle:L("OK", "好") style:1 handler:0]]; [host() presentViewController:a animated:1 completion:0]; }
+static void ask(id title, id msg, id yes, Fn f, void *c, id also, Fn g) { id a = [C(UIAlertController) alertControllerWithTitle:title message:msg preferredStyle:1]; [a addAction:[C(UIAlertAction) actionWithTitle:L("Cancel", "取消") style:1 handler:0]]; [a addAction:[C(UIAlertAction) actionWithTitle:yes style:2 handler:blk(f, c)]]; if (also) [a addAction:[C(UIAlertAction) actionWithTitle:also style:2 handler:blk(g, c)]]; [host() presentViewController:a animated:1 completion:0]; }
 static void openIt(void *c, id x) { id p = ((struct row *)c)->path, u = [C(NSURL) fileURLWithPath:p isDirectory:1]; id s = [[u absoluteString] stringByReplacingOccurrencesOfString:@"file://" withString:@"shareddocuments://"]; [[C(UIApplication) sharedApplication] openURL:[C(NSURL) URLWithString:s] options:[C(NSDictionary) dictionary] completionHandler:0]; }
 static void copyIt(void *c, id g) { if ([g state] != 1) return; [[C(UIPasteboard) generalPasteboard] setString:((struct row *)c)->path]; say(L("Path copied", "路径已复制"), ((struct row *)c)->path); }
 static void place(void); static void measure(struct page *p);
@@ -123,61 +126,80 @@ static void measured(void *x) { struct page *p = x; for (int i = 0; p == cur && 
 static void measure(struct page *p) { dispatch_async_f(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), p, measured); }
 
 // Clearing. The work is done away from the main thread, after the app has been stopped.
-struct job { struct app *a; int what; id extra; id err; }; static int busyNow;
-static void finished(void *x) { struct job *j = x; busyNow = 0; if (j->err) say(L("Nothing was cleared", "没有清除"), j->err); else { id m = cat(bytes(freed), L(" freed.", " 已释放。")); if (failed) m = cat(m, L(" Some items could not be deleted.", " 部分项目无法删除。")); say(L("Done", "完成"), m); if (cur) measure(cur); } }
+struct sums; static struct sums *shownSums; static void sumUp(struct sums *s);
+struct job { struct app *a; int what, cache, tmp, logs; id extra; id err; }; static struct job pendingPlan; static int busyNow;
+static int sumsAlive(struct app *a);
+static void finished(void *x) { struct job *j = x; busyNow = 0; if (j->err) say(L("Nothing was cleared", "没有清除"), j->err); else { id m = cat(bytes(freed), L(" freed.", " 已释放。")); if (failed) m = cat(m, L(" Some items could not be deleted.", " 部分项目无法删除。")); say(L("Done", "完成"), m); if (cur) measure(cur); if (sumsAlive(j->a)) sumUp(shownSums); } [j->extra release]; [j->err release]; free(j); }
 
 // An app can put links into its own folders, so its data is deleted step by step from /private/var without following any.
-static void clean(id path, enum sc_mode mode) { const char *c = [path UTF8String]; sc_result r = { 0 }; sc_node base; if (!c || strncmp(c, "/private/var/", 13) || strlen(c) < 30 || !sc_base(&base, "/private/var")) { ++failed; return; }
+static void clean(id path, enum sc_mode mode) { const char *c = [path UTF8String]; sc_result r = { .pick = cl_spare }; sc_node base; if (!c || strncmp(c, "/private/var/", 13) || strlen(c) < 30 || !sc_base(&base, "/private/var")) { ++failed; return; }
   sc_clean(&base, c + 13, mode, 1, &r); close(base.fd); failed += r.failed; freed += r.freed; }
-static void every(id list, const char *sub) { for (unsigned long i = 0; i < [list count]; ++i) clean([N(list, i) stringByAppendingPathComponent:str(sub)], SC_FILTER); }
 static BOOL kindOf(id p, int dir) { struct st64 st; return !lstat([p UTF8String], &st) && (dir ? DIR_(st.mode) : REG_(st.mode) && st.nlink == 1); }
 static void forget(id dir) { id p = [dir stringByAppendingPathComponent:@"Library/Preferences"]; if (!kindOf(dir, 1) || !kindOf([p stringByDeletingLastPathComponent], 1) || !kindOf(p, 1)) return; id l = [[C(NSFileManager) defaultManager] contentsOfDirectoryAtPath:p error:0];
   for (unsigned long i = 0; i < [l count]; ++i) { id n = N(l, i); if (![n hasSuffix:@".plist"] || [n hasPrefix:@"."] || !kindOf([p stringByAppendingPathComponent:n], 0)) continue; n = [n stringByDeletingPathExtension]; forgetPrefs(n, dir); forgetPrefs(n, [dir substringFromIndex:8]); } } // the service may know the folder as /var/ too
 static void reset(id list) { for (unsigned long i = 0; i < [list count]; ++i) { id q = N(list, i); forget(q); clean(q, SC_DATA); } }
 static void clearing(void *x) { struct job *j = x; struct app *a = j->a; id pool = [C(NSAutoreleasePool) new]; failed = 0; freed = 0;
   if (stopApp(a->ident, a->kin)) j->err = [L("The app could not be closed.", "无法结束这个应用。") retain];
-  else if (j->what == 0) { if (a->data) { clean([a->data stringByAppendingPathComponent:@"Library/Caches"], SC_FILTER); clean([a->data stringByAppendingPathComponent:@"tmp"], SC_FILTER); } every(a->plugs, "Library/Caches"); every(a->plugs, "tmp"); every(a->groups, "Library/Caches");
-    clean(cat(@"/private/var/mobile/Library/Caches/", a->ident), SC_FILTER);
-    for (unsigned long i = 0; i < [j->extra count]; ++i) { id q = whole(a, N(j->extra, i)); struct st64 st; if (q && !lstat([q UTF8String], &st)) clean(q, DIR_(st.mode) ? SC_FILTER : SC_DELETE); } }
+  else if (j->what == 0) {
+    int flags = (j->cache ? CL_F_CACHE : 0) | (j->tmp ? CL_F_TMP : 0) | (j->logs ? CL_F_LOG : 0);
+    sc_result r = { 0 };
+    if (flags) {
+      if (a->data) cl_scan_container([a->data UTF8String], flags, cl_spare, &r);
+      for (unsigned long i = 0; i < [a->plugs count]; ++i) cl_scan_container([N(a->plugs, i) UTF8String], flags, cl_spare, &r);
+      for (unsigned long i = 0; i < [a->groups count]; ++i) cl_scan_container([N(a->groups, i) UTF8String], flags, cl_spare, &r);
+      if (sc_id([a->ident UTF8String])) {
+        if (j->cache) cl_empty([cat(@"/private/var/mobile/Library/Caches/", a->ident) UTF8String], cl_spare, &r);
+        if (j->logs) cl_empty([cat(@"/private/var/mobile/Library/Logs/", a->ident) UTF8String], cl_spare, &r);
+      }
+    }
+    for (unsigned long i = 0; i < [j->extra count]; ++i) cl_item(N(j->extra, i), &r);
+    failed += r.failed; freed += r.freed;
+  }
   else { if (a->data) { forget(a->data); clean(a->data, SC_DATA); remake(a->data); } reset(a->plugs); for (unsigned long i = 0; i < [a->plugs count]; ++i) remake(N(a->plugs, i)); reset(a->groups); if (j->what == 2) reset(a->shared);
     if (kindOf(cat(cat(@"/private/var/mobile/Library/Preferences/", a->ident), @".plist"), 0)) forgetPrefs(a->ident, 0);
     for (unsigned long i = 0; i < [a->misc count]; ++i) clean(N(a->misc, i), SC_DELETE); }
   [pool release]; dispatch_async_f(dispatch_get_main_queue(), j, finished); }
-static void begin(struct app *a, int what, id extra) { if (busyNow) return; busyNow = 1; struct job *j = calloc(1, sizeof *j); j->a = a; j->what = what; j->extra = [extra retain]; dispatch_async_f(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), j, clearing); }
+static void begin(struct app *a, int what, int cache, int tmp, int logs, id extra) { if (busyNow) return; busyNow = 1; struct job *j = calloc(1, sizeof *j); j->a = a; j->what = what; j->cache = cache; j->tmp = tmp; j->logs = logs; j->extra = [extra retain]; dispatch_async_f(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), j, clearing); }
 static id quoted(id n) { return cat(cat(zh ? str("“") : str("\""), n), zh ? str("”") : str("\"")); }
-static id picked(struct app *a) { return [[C(NSUserDefaults) standardUserDefaults] arrayForKey:extraKey(a)]; }
-static void doData(void *c, id x) { begin(c, 1, 0); }
-static void doShared(void *c, id x) { begin(c, 2, 0); }
-static void doCache(void *c, id x) { begin(c, 0, picked(c)); }
+static void doData(void *c, id x) { begin(c, 1, 0, 0, 0, 0); }
+static void doShared(void *c, id x) { begin(c, 2, 0, 0, 0, 0); }
+static void doCache(void *c, id x) { struct job p = pendingPlan; pendingPlan.extra = 0; begin(p.a ? p.a : (struct app *)c, 0, p.cache, p.tmp, p.logs, p.extra); [p.extra release]; }
 static void askData(void *c, id x) { struct app *a = c; id m = L("The app is closed, and its documents, settings, caches and app groups are deleted for good. Passwords in the keychain stay.", "应用会被关闭，它的文稿、设置、缓存和应用组会被永久删除。钥匙串里的密码会保留。");
   if ([a->shared count]) m = cat(m, cat(L("\n\nSome app groups are also used by: ", "\n\n有些应用组还被这些应用使用："), [a->sharedWith componentsJoinedByString:zh ? str("、") : @", "])); if (a->kept) m = cat(m, L("\n\nThe files under On My iPhone stay.", "\n\n“我的 iPhone”里的文件会保留。"));
   ask(cat(cat(L("Clear all data of ", "清除"), quoted(a->name)), L("?", "的全部数据？")), m, L("Clear Data", "清除数据"), doData, a, [a->shared count] ? L("Clear Data and Shared Groups", "连同共用的应用组一起清除") : 0, doShared); }
-static void askCache(void *c, id x) { struct app *a = c; id e = picked(a), m = L("The app is closed, and its caches and temporary files are deleted.", "应用会被关闭，它的缓存和临时文件会被删除。"); if ([e count]) { m = cat(m, L("\n\nAlso, as you chose:", "\n\n还包括你选的：")); for (unsigned long i = 0; i < [e count]; ++i) m = cat(cat(m, @"\n"), [N(e, i) substringFromIndex:2]); }
+static void askCache(void *c, id x) { struct app *a = c; struct cl k = cl_load(); id e = pickedFrom(a, k);
+  if (!k.cache && !k.tmp && !k.logs && ![e count]) { say(L("Nothing to Clear", "没有要清理的内容"), L("Caches, temporary files and logs are turned off in the clean-up list, and no extra folders are selected for this app.", "清理配置里关掉了缓存、临时文件和日志，且没有为这个应用自选目录。")); return; }
+  id m = L("The app is closed, and the following are deleted permanently:\n", "应用会被关闭，并直接删除以下内容：\n");
+  if (k.cache) m = cat(m, L("\n• Caches (cache / Caches)", "\n• 缓存目录（cache / Caches）"));
+  if (k.tmp) m = cat(m, L("\n• Temporary files (tmp)", "\n• 临时目录（tmp）"));
+  if (k.logs) m = cat(m, L("\n• Logs (log / logs)", "\n• 日志目录（log / logs）"));
+  if ([e count]) { m = cat(m, L("\n\nAlso, as you chose:", "\n\n还包括你选的：")); for (unsigned long i = 0; i < [e count]; ++i) m = cat(cat(m, @"\n• "), N(e, i)); }
+  [pendingPlan.extra release]; pendingPlan = (struct job){ a, 0, k.cache, k.tmp, k.logs, [e copy], 0 };
   ask(cat(cat(L("Clear the cache of ", "清除"), quoted(a->name)), L("?", "的缓存？")), m, L("Clear Cache", "清除缓存"), doCache, a, 0, 0); }
 static void remove_(void *c, id x) { if (cur && cur->tv) [cur->vc deleteApp]; } // Apple's own: it asks, and it knows what may go
 
 // A sheet of its own, for the choice of folders and for Apple Intelligence
-static void closeSheet(void *c, id x) { if (cur) { [cur->vc dismissViewControllerAnimated:1 completion:0]; } }
+static void closeSheet(void *c, id x) { id n = cur ? [cur->vc navigationController] : 0; if (cur) [(n ? n : cur->vc) dismissViewControllerAnimated:1 completion:0]; }
 static id sheet(id title) { id vc = [[C(UIViewController) new] autorelease], v = [vc view], sc = [[C(UIScrollView) new] autorelease], b = stack(1, 10); [v setBackgroundColor:[C(UIColor) systemGroupedBackgroundColor]]; [v addSubview:sc]; pin(sc, v, 0, 0, 0, 0); [sc addSubview:b]; pin(b, [sc contentLayoutGuide], 12, 16, 40, 16); [[[b widthAnchor] constraintEqualToAnchor:[[sc frameLayoutGuide] widthAnchor] constant:-32] setActive:1];
-  [vc setTitle:title]; [[vc navigationItem] setRightBarButtonItem:[[[C(UIBarButtonItem) alloc] initWithBarButtonSystemItem:0 target:tap(closeSheet, 0) action:@selector(run:)] autorelease]]; id nav = [[[C(UINavigationController) alloc] initWithRootViewController:vc] autorelease]; [cur->vc presentViewController:nav animated:1 completion:0]; return b; }
+  [vc setTitle:title]; [[vc navigationItem] setRightBarButtonItem:[[[C(UIBarButtonItem) alloc] initWithBarButtonSystemItem:0 target:tap(closeSheet, 0) action:@selector(run:)] autorelease]]; id nav = [[[C(UINavigationController) alloc] initWithRootViewController:vc] autorelease]; [host() presentViewController:nav animated:1 completion:0]; return b; }
 struct choice { struct app *a; id key; struct row r; };
-static void toggle(void *c, id x) { struct choice *h = c; id l = [C(NSMutableArray) array], old = picked(h->a); BOOL had = 0; for (unsigned long i = 0; i < [old count]; ++i) { if ([N(old, i) isEqualToString:h->key]) had = 1; else [l addObject:N(old, i)]; } if (!had) [l addObject:h->key]; [[C(NSUserDefaults) standardUserDefaults] setObject:l forKey:extraKey(h->a)]; [h->r.mark setHidden:had]; }
+static void toggle(void *c, id x) { struct choice *h = c; BOOL had = cl_has(cl_load(), h->key); cl_set(h->key, !had); [h->r.mark setHidden:had]; }
 struct sized { id path, label; long n; };
 static void sizeShown(void *x) { struct sized *z = x; [z->label setText:bytes(z->n)]; [z->label release]; [z->path release]; free(z); }
 static void sizeWork(void *x) { struct sized *z = x; id pool = [C(NSAutoreleasePool) new]; z->n = size(z->path); [pool release]; dispatch_async_f(dispatch_get_main_queue(), z, sizeShown); }
 static void later(id path, id lab) { struct sized *z = calloc(1, sizeof *z); z->path = [path retain]; z->label = [lab retain]; dispatch_async_f(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), z, sizeWork); }
 static int choices(struct app *a, id card, id root, id pre, const char *sub) { id dir = sub[0] ? [root stringByAppendingPathComponent:str(sub)] : root, l = [[[C(NSFileManager) defaultManager] contentsOfDirectoryAtPath:dir error:0] sortedArrayUsingSelector:@selector(localizedStandardCompare:)], sel = picked(a); int n = 0;
   for (unsigned long i = 0; i < [l count] && i < 200; ++i) { id f = N(l, i); const char *q = [f UTF8String]; if (strstr(q, ".com.apple.mobile_container_manager")) continue; if (!sub[0] && (!strcmp(q, "Library") || !strcmp(q, "tmp") || !strcmp(q, "Documents") || !strcmp(q, "SystemData"))) continue; if (!strcmp(sub, "Library") && !strcmp(q, "Caches")) continue;
-    id rel = sub[0] ? cat(cat(str(sub), @"/"), f) : f; struct choice *h = calloc(1, sizeof *h); h->a = a; h->key = [cat(pre, rel) retain]; row(card, f, rel, @"", @"checkmark", 0, toggle, h, 0, &h->r); [h->r.mark setHidden:![sel containsObject:h->key]]; later([root stringByAppendingPathComponent:rel], h->r.size); ++n; } return n; }
-static void choose(void *c, id g) { if ([g state] != 1) return; struct app *a = c; id b = sheet(L("Clear Cache Also Clears", "清除缓存时一并清除")); [b addArrangedSubview:footer(L("Caches and temporary files always go. Tick what else is to be cleared each time. These folders can hold things you want to keep.", "缓存和临时文件总会清除。勾选每次还要清除的目录。这些目录里可能有你想保留的内容。"))];
-  static const char *s[] = { "Documents", "Library", "" }; if (a->data) for (int i = 0; i < 3; ++i) { id k = card(); if (choices(a, k, a->data, @"D/", s[i])) { [b addArrangedSubview:header(s[i][0] ? str(s[i]) : L("Other", "其他"))]; [b addArrangedSubview:k]; } }
+    id rel = sub[0] ? cat(cat(str(sub), @"/"), f) : f; struct choice *h = calloc(1, sizeof *h); h->a = a; h->key = [cat(pre, rel) retain]; char at[1400]; if (!cl_real([[root stringByAppendingPathComponent:rel] UTF8String], at) || !cl_allowed(at)) { [h->key release]; free(h); continue; } row(card, f, rel, @"", @"checkmark", 0, toggle, h, 0, &h->r); [h->r.mark setHidden:![sel containsObject:h->key]]; later([root stringByAppendingPathComponent:rel], h->r.size); ++n; } return n; }
+static void choose(void *c, id g) { if ([g state] != 1) return; struct app *a = c; id b = sheet(L("Clear Cache Also Clears", "清除缓存时一并清除")); [b addArrangedSubview:footer(L("Caches, temporary files and logs go as set in Clean Up in Files. Tick what else is to be cleared each time. The list is the same one. These folders can hold things you want to keep.", "缓存、临时文件和日志按“文件”里清理页的设置处理。勾选每次还要清除的目录。两边共用这一份配置。这些目录里可能有你想保留的内容。"))];
+  static const char *s[] = { "Documents", "Library", "" }; if (a->data) for (int i = 0; i < 3; ++i) { id k = card(); if (choices(a, k, a->data, cat(cat(@"D:", a->ident), @"/"), s[i])) { [b addArrangedSubview:header(s[i][0] ? str(s[i]) : L("Other", "其他"))]; [b addArrangedSubview:k]; } }
   for (unsigned long i = 0; i < [a->groups count]; ++i) { id pre = cat(cat(@"G:", N(a->gids, i)), @"/"), k = card(); int n = choices(a, k, N(a->groups, i), pre, "Library") + choices(a, k, N(a->groups, i), pre, "Documents") + choices(a, k, N(a->groups, i), pre, ""); if (n) { [b addArrangedSubview:header(cat(L("App group ", "应用组 "), N(a->gids, i)))]; [b addArrangedSubview:k]; } } }
 
 // Apple Intelligence: the models it downloads
 #define ASSETS @"/private/var/MobileAsset/AssetsV2"
 static id models(void) { id l = [[C(NSFileManager) defaultManager] contentsOfDirectoryAtPath:ASSETS error:0], r = [C(NSMutableArray) array]; for (unsigned long i = 0; i < [l count]; ++i) if (strstr([N(l, i) UTF8String], "MobileAsset_UAF_FM_")) [r addObject:[ASSETS stringByAppendingPathComponent:N(l, i)]]; return r; }
 static void removed(void *x) { busyNow = 0; closeSheet(0, 0); id m = cat(bytes(freed), L(" freed. Turn off Apple Intelligence in Settings too, or iOS will download the models again.", " 已释放。请同时在“设置”里关闭 Apple 智能，否则 iOS 会重新下载模型。")); if (failed) m = cat(m, L(" Some items could not be deleted.", " 部分项目无法删除。")); if (cur) { cur->stale = 1; measure(cur); } say(L("Done", "完成"), m); }
-static void removing(void *x) { id pool = [C(NSAutoreleasePool) new]; failed = 0; freed = 0; id l = models(); for (unsigned long i = 0; i < [l count]; ++i) empty(N(l, i), 1, 0); [pool release]; dispatch_after_f(dispatch_time(0, 500000000), dispatch_get_main_queue(), 0, removed); }
+static void removing(void *x) { id pool = [C(NSAutoreleasePool) new]; failed = 0; freed = 0; id l = models(); for (unsigned long i = 0; i < [l count]; ++i) clean(N(l, i), SC_DELETE); [pool release]; dispatch_after_f(dispatch_time(0, 500000000), dispatch_get_main_queue(), 0, removed); }
 static void doModels(void *c, id x) { if (busyNow) return; busyNow = 1; dispatch_async_f(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), 0, removing); }
 static void askModels(void *c, id x) { ask(L("Remove Apple Intelligence?", "卸载 Apple 智能？"), L("All its downloaded models are deleted. Writing Tools, Image Playground and the like stop working until they are downloaded again.", "它下载的全部模型会被删除。写作工具、图乐园等功能在重新下载之前不能使用。"), L("Remove", "卸载"), doModels, 0, 0, 0); }
 static void openAssets(void *c, id x) { openIt(c, x); }
@@ -189,21 +211,62 @@ static void intelligence(void *c, id x) { id b = sheet(L("Apple Intelligence", "
 // System Data
 static const char *sys[][3] = { { "Logs", "日志", "/private/var/db/diagnostics" }, { "Crash Reports", "崩溃报告", "/private/var/mobile/Library/Logs/CrashReporter" }, { "System Logs", "系统记录", "/private/var/log" }, { "Caches", "系统缓存", "/private/var/mobile/Library/Caches" }, { "Temporary Files", "临时文件", "/private/var/tmp" }, { "Temporary Files (mobile)", "临时文件（mobile）", "/private/var/mobile/tmp" },
   { "Downloaded Assets", "下载的资源", "/private/var/MobileAsset" }, { "System Databases", "系统数据库", "/private/var/db" }, { "Library", "资源库", "/private/var/mobile/Library" }, { "System Containers", "系统容器", "/private/var/containers/Data" }, { "Service Data", "服务数据", "/private/var/mobile/Containers/Data/InternalDaemon" }, { "Extension Data", "扩展数据", "/private/var/mobile/Containers/Data/PluginKitPlugin" }, { "Virtual Memory", "虚拟内存", "/private/var/vm" }, { "Root's Home", "root 目录", "/private/var/root" }, { "Jailbreak", "越狱", "/private/var/jb/" } };
-static long nowS;
-static BOOL oldFile(const char *p, const char *n, struct st64 *st) { return DIR_(st->mode) || (REG_(st->mode) && nowS - st->t[2] > 86400); }
-static BOOL trace(const char *p, const char *n, struct st64 *st) { size_t l = strlen(n); return DIR_(st->mode) ? strcmp(n, "timesync") != 0 : l > 8 && !strcmp(n + l - 8, ".tracev3") && nowS - st->t[2] > 600; }
-static BOOL cache(const char *p, const char *n, struct st64 *st) { static const char *keep[] = { "Icon", "MappedImageCache", "sharedCaches", "keyboards", "containermanagerd", "mobile.installation", "LaunchServices", "com.apple.kbd", "chrono", ".plist", "sqlite", ".db", "cache-database", "-wal", "-shm", "-journal", ".lock", "akd", "AuthKit", "AppleAccount", "accountsd", "PassKit", "passd", "CloudKit", "financed", "coreidv", "identityservices", "com.apple.ids", "appstored", "itunesstored", "AppleMediaServices", "storekitd" }; for (unsigned i = 0; i < sizeof keep / sizeof *keep; ++i) if (strstr(n, keep[i])) return 0; return DIR_(st->mode) || (REG_(st->mode) && nowS - st->t[2] > 3600); } // databases are in use by services; sign-in, store and wallet keep theirs
-static void cleaning(void *x) { struct job *j = x; id pool = [C(NSAutoreleasePool) new]; failed = 0; freed = 0; nowS = time(0); empty(@"/private/var/db/diagnostics", 0, trace); empty(@"/private/var/mobile/Library/Logs/CrashReporter", 0, oldFile); empty(@"/private/var/mobile/Library/Caches", 0, cache); id t = @"/private/var/tmp"; { char b[3100] = "/private/var/tmp"; wipe(b, strlen(b), 0, oldFile); } empty(@"/private/var/mobile/tmp", 0, oldFile); failed = 0; [pool release]; dispatch_async_f(dispatch_get_main_queue(), j, finished); }
-static void doClean(void *c, id x) { if (busyNow) return; busyNow = 1; dispatch_async_f(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), calloc(1, sizeof(struct job)), cleaning); }
-static void askClean(void *c, id x) { ask(L("Clean System Data?", "清理系统数据？"), L("Old logs, crash reports, system caches and temporary files are deleted. Databases, downloaded assets and files in use stay.", "会删除旧日志、崩溃报告、系统缓存和临时文件。数据库、下载的资源和正在使用的文件会保留。"), L("Clean", "清理"), doClean, 0, 0, 0); }
+static void cleaning(void *x) { struct job *j = x; id pool = [C(NSAutoreleasePool) new]; failed = 0; freed = 0;
+  sc_result r = { 0 };
+  cl_clean_system(j->cache, j->tmp, j->logs, &r);
+  r.failed = 0;
+  for (unsigned long i = 0; i < [j->extra count]; ++i) cl_item(N(j->extra, i), &r);
+  failed = r.failed; freed = r.freed;
+  [pool release]; dispatch_async_f(dispatch_get_main_queue(), j, finished); }
+static void doClean(void *c, id x) { if (busyNow) return; busyNow = 1; struct job *j = calloc(1, sizeof *j); *j = pendingPlan; pendingPlan.extra = 0; dispatch_async_f(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), j, cleaning); }
+static void askClean(void *c, id x) { struct cl k = cl_load(); id abs = [C(NSMutableArray) array], more = @"";
+  for (unsigned long i = 0; i < [k.items count]; ++i) { id o = N(k.items, i); if ([o hasPrefix:@"/"]) { [abs addObject:o]; more = cat(cat(more, @"\n• "), o); } }
+  if (!k.cache && !k.tmp && !k.logs && ![abs count]) { say(L("Nothing to Clear", "没有要清理的内容"), L("Caches, temporary files and logs are turned off in the clean-up list, and no system paths are listed.", "清理配置里关掉了缓存、临时文件和日志，且没有添加系统路径。")); return; }
+  id m = L("The following system items are deleted permanently. Databases, downloaded assets and files changed in the last hour stay.\n", "将直接删除以下系统内容。数据库、下载的资源和一小时内改动过的文件会保留。\n");
+  if (k.cache) m = cat(m, L("\n• System caches (cache / Caches)", "\n• 系统缓存目录（cache / Caches）"));
+  if (k.tmp) m = cat(m, L("\n• Temporary files (tmp)", "\n• 系统临时目录（tmp）"));
+  if (k.logs) m = cat(m, L("\n• Logs & crash reports (log / logs)", "\n• 系统日志与崩溃报告（log / logs）"));
+  if ([more length]) m = cat(m, cat(L("\n\nAlso, from your clean-up list:", "\n\n还包括清理路径里的："), more));
+  [pendingPlan.extra release]; pendingPlan = (struct job){ 0, 0, k.cache, k.tmp, k.logs, [abs copy], 0 };
+  ask(L("Clean System Data?", "清理系统数据？"), m, L("Clean", "清理"), doClean, 0, 0, 0); }
 
 // The block that goes under Apple's list
+static id stOf(id specs) { for (unsigned long i = 0; i < [specs count]; ++i) { id a = [[N(specs, i) properties] objectForKey:@"stStorageApp"]; if (a) return a; } return 0; }
 static id button(id text, id image, id color, Fn f, void *c, Fn hold, BOOL on) { id g = [C(UIButtonConfiguration) plainButtonConfiguration]; [g setTitle:text]; [g setImage:[C(UIImage) systemImageNamed:image]]; [g setImagePlacement:1]; [g setImagePadding:7]; [g setButtonSize:1]; [g setContentInsets:(In){ 0, 2, 0, 2 }]; [g setTitleLineBreakMode:4]; [g setBaseForegroundColor:color]; id b = [C(UIButton) buttonWithConfiguration:g primaryAction:0]; [b setEnabled:on]; [b addTarget:tap(f, c) action:@selector(run:) forControlEvents:1 << 6]; if (hold) [b addGestureRecognizer:[[[C(UILongPressGestureRecognizer) alloc] initWithTarget:tap(hold, c) action:@selector(run:)] autorelease]]; return b; }
+// A heading that folds the card below it, and its note; it stays that way
+struct fold { id card, note, mark; }; static void fit(struct page *p); static void place(void);
+static void folded(struct fold *f, BOOL shut) { [f->card setHidden:shut]; [f->note setHidden:shut]; [f->mark setImage:[C(UIImage) systemImageNamed:shut ? @"chevron.down" : @"chevron.up"]]; }
+#define FOLDED @"iDroidStorage.folded"
+static void flip(void *c, id x) { id u = [C(NSUserDefaults) standardUserDefaults]; BOOL s = ![u boolForKey:FOLDED]; [u setBool:s forKey:FOLDED]; folded(c, s); if (!cur) return; if (cur->tv) fit(cur); else { cur->stale = 1; [cur->cv setNeedsLayout]; place(); } }
+static void folding(id box, id title, id card, id note) { struct fold *f = calloc(1, sizeof *f); f->card = [card retain]; f->note = [note retain]; id b = [C(UIButton) buttonWithType:0], h = stack(0, 10); [h setAlignment:3]; [h setUserInteractionEnabled:0]; [h addArrangedSubview:label(title, @"UICTFontTextStyleHeadline", [C(UIColor) secondaryLabelColor], 1)];
+  f->mark = [[C(UIImageView) alloc] initWithImage:[C(UIImage) systemImageNamed:@"chevron.up"]]; [f->mark setTintColor:[C(UIColor) secondaryLabelColor]]; [f->mark setContentMode:1]; [[[f->mark widthAnchor] constraintEqualToConstant:16] setActive:1]; [h addArrangedSubview:f->mark]; [b addSubview:h]; pin(h, b, 14, 16, 4, 16); [b setAccessibilityLabel:title]; [b addTarget:tap(flip, f) action:@selector(run:) forControlEvents:1 << 6];
+  [box addArrangedSubview:b]; [box addArrangedSubview:card]; [box addArrangedSubview:note]; folded(f, [[C(NSUserDefaults) standardUserDefaults] boolForKey:FOLDED]); }
+
+// An app's storage, on a page of its own
+struct sums { struct app *a; long ios; id lab[4]; long n[4]; }; static struct sums *shownSums;
+static int sumsAlive(struct app *a) { return shownSums && shownSums->lab[0] && [shownSums->lab[0] window] && (!a || shownSums->a == a); }
+static void summed(void *x) { struct sums *s = x; if (s == shownSums) for (int i = 0; i < 4; ++i) [s->lab[i] setText:bytes(s->n[i])]; }
+static void summing(void *x) { struct sums *s = x; struct app *a = s->a; id pool = [C(NSAutoreleasePool) new]; struct cl cfg = cl_load(); int flags = cl_flags(cfg);
+  long all = 0, c = 0; id l[] = { a->plugs, a->groups, a->misc };
+  if (a->data) { all += size(a->data); c += cl_container_cache_size([a->data UTF8String], flags); }
+  for (int k = 0; k < 3; ++k) for (unsigned long i = 0; i < [l[k] count]; ++i) {
+    id q = N(l[k], i); long z = size(q); all += z;
+    if (k == 2) { if ((cfg.cache && [q hasPrefix:@"/private/var/mobile/Library/Caches/"]) || (cfg.logs && [q hasPrefix:@"/private/var/mobile/Library/Logs/"])) c += z; continue; }
+    c += cl_container_cache_size([q UTF8String], flags);
+  }
+  s->n[0] = s->ios > 0 ? s->ios : a->bundle ? size(a->bundle) : 0; s->n[1] = all > c ? all - c : 0; s->n[2] = c; s->n[3] = s->n[0] + s->n[1] + c; [pool release]; dispatch_async_f(dispatch_get_main_queue(), s, summed); }
+static void sumUp(struct sums *s) { dispatch_async_f(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), s, summing); }
+static void storagePage(void *c, id x) { struct app *a = c; id nav = cur ? [cur->vc navigationController] : 0; if (!nav) return; id vc = [[C(UIViewController) new] autorelease], v = [vc view], sc = [[C(UIScrollView) new] autorelease], b = stack(1, 10); [v setBackgroundColor:[C(UIColor) systemGroupedBackgroundColor]]; [v addSubview:sc]; pin(sc, v, 0, 0, 0, 0); [sc addSubview:b]; pin(b, [sc contentLayoutGuide], 12, 16, 40, 16); [[[b widthAnchor] constraintEqualToAnchor:[[sc frameLayoutGuide] widthAnchor] constant:-32] setActive:1]; [vc setTitle:L("Storage", "存储")];
+  id head = stack(1, 10), im = [C(UIImage) _applicationIconImageForBundleIdentifier:a->ident format:2 scale:3.0]; [head setAlignment:3]; [head setLayoutMargins:(In){ 8, 0, 10, 0 }]; [head setLayoutMarginsRelativeArrangement:1]; if (im) { id i = [[[C(UIImageView) alloc] initWithImage:im] autorelease]; [i setContentMode:1]; [[[i widthAnchor] constraintEqualToConstant:64] setActive:1]; [[[i heightAnchor] constraintEqualToConstant:64] setActive:1]; [head addArrangedSubview:i]; } [head addArrangedSubview:label(a->name, @"UICTFontTextStyleTitle2", [C(UIColor) labelColor], 2)]; [b addArrangedSubview:head];
+  BOOL any = a->data || [a->groups count] || [a->plugs count] || [a->misc count]; id bar = card(), blue = [C(UIColor) systemBlueColor]; [bar setAxis:0]; [bar setDistribution:1]; [bar addArrangedSubview:button(L("Clear Data", "清理数据"), @"externaldrive.badge.xmark", any ? [C(UIColor) systemRedColor] : [C(UIColor) tertiaryLabelColor], askData, a, 0, any)]; [bar addArrangedSubview:button(L("Clear Cache", "清理缓存"), @"clock.arrow.circlepath", any ? blue : [C(UIColor) tertiaryLabelColor], askCache, a, choose, any)]; [[[bar heightAnchor] constraintEqualToConstant:84] setActive:1];
+  [b addArrangedSubview:bar]; [b addArrangedSubview:footer(L("Touch and hold Clear Cache to choose more folders for it.", "按住“清理缓存”可以自选还要清理的目录。"))];
+  struct sums *s = calloc(1, sizeof *s); s->a = a; id so = stOf([cur->vc specifiers]); s->ios = so ? [so staticSize] : 0; id k = card(); const char *t[][2] = { { "App Size", "应用大小" }, { "User Data", "用户数据" }, { "Cache", "缓存" }, { "Total", "总计" } }; for (int i = 0; i < 4; ++i) { struct row r = { 0 }; row(k, str(t[i][zh]), 0, @"…", 0, 0, 0, 0, 0, &r); s->lab[i] = r.size; } [b addArrangedSubview:k]; shownSums = s; [nav pushViewController:vc animated:1]; sumUp(s); }
+static void offload(void *c, id x) { if (cur && cur->tv) [cur->vc demoteApp]; } static void reload_(void *c, id x) { if (cur && cur->tv) [cur->vc reinstallApp]; } // Apple's own as well
 static void appPage(struct page *p) { struct app *a = p->a; id b = p->box, bar = card(), k = card(); [bar setAxis:0]; [bar setDistribution:1]; BOOL can = [p->vc removeAllowed], any = a->data || [a->groups count] || [a->plugs count] || [a->misc count]; id blue = [C(UIColor) systemBlueColor];
-  [bar addArrangedSubview:button(L("Uninstall", "卸载"), @"trash", can ? [C(UIColor) systemRedColor] : [C(UIColor) tertiaryLabelColor], remove_, 0, 0, can)]; [bar addArrangedSubview:button(L("Clear Data", "清除数据"), @"externaldrive.badge.xmark", blue, askData, a, 0, any)]; [bar addArrangedSubview:button(L("Clear Cache", "清除缓存"), @"clock.arrow.circlepath", blue, askCache, a, choose, any)]; [[[bar heightAnchor] constraintEqualToConstant:84] setActive:1];
-  [b addArrangedSubview:bar]; [b addArrangedSubview:footer(L("Touch and hold Clear Cache to choose more folders for it.", "按住“清除缓存”可以自选还要清除的目录。"))]; [b addArrangedSubview:header(L("Storage Locations", "存储位置"))]; [b addArrangedSubview:k];
-  if (a->bundle) folder(p, k, L("App", "应用本体"), a->bundle); if (a->data) folder(p, k, L("Documents & Data", "文稿与数据"), a->data); for (unsigned long i = 0; i < [a->groups count]; ++i) folder(p, k, cat(L("App Group ", "应用组 "), N(a->gids, i)), N(a->groups, i)); for (unsigned long i = 0; i < [a->shared count]; ++i) folder(p, k, L("Shared App Group", "共用的应用组"), N(a->shared, i)); for (unsigned long i = 0; i < [a->plugs count]; ++i) folder(p, k, L("Extension Data", "扩展数据"), N(a->plugs, i)); for (unsigned long i = 0; i < [a->misc count]; ++i) folder(p, k, L("Other", "其他"), N(a->misc, i));
-  [b addArrangedSubview:footer(L("Tap to open in Files. Touch and hold to copy the path.", "点按在“文件”中打开，按住可拷贝路径。"))]; }
+  id no = [C(UIColor) tertiaryLabelColor], st = stOf([p->vc specifiers]); BOOL gone = st && [st isDemoted], may = gone || (st && [st isDemotable]); [bar addArrangedSubview:gone ? button(L("Reinstall", "重新安装"), @"icloud.and.arrow.down", blue, reload_, 0, 0, 1) : button(L("Offload", "卸载并保留数据"), @"square.and.arrow.up.on.square", may ? blue : no, offload, 0, 0, may)];
+  [bar addArrangedSubview:button(L("Storage", "存储"), @"internaldrive", (any || a->bundle) ? blue : no, storagePage, a, 0, any || a->bundle)]; [bar addArrangedSubview:button(L("Uninstall", "卸载"), @"trash", can ? [C(UIColor) systemRedColor] : no, remove_, 0, 0, can)]; [[[bar heightAnchor] constraintEqualToConstant:84] setActive:1];
+  [b addArrangedSubview:bar]; folding(b, L("Storage Locations", "存储位置"), k, footer(L("Tap to open in Files. Touch and hold to copy the path.", "点按在“文件”中打开，按住可拷贝路径。")));
+  if (a->bundle) folder(p, k, L("App", "应用本体"), a->bundle); if (a->data) folder(p, k, L("Documents & Data", "文稿与数据"), a->data); for (unsigned long i = 0; i < [a->groups count]; ++i) folder(p, k, cat(L("App Group ", "应用组 "), N(a->gids, i)), N(a->groups, i)); for (unsigned long i = 0; i < [a->shared count]; ++i) folder(p, k, L("Shared App Group", "共用的应用组"), N(a->shared, i)); for (unsigned long i = 0; i < [a->plugs count]; ++i) folder(p, k, L("Extension Data", "扩展数据"), N(a->plugs, i)); for (unsigned long i = 0; i < [a->misc count]; ++i) folder(p, k, L("Other", "其他"), N(a->misc, i)); }
 static void place(void) { struct page *p = cur; id cv = p->cv; if (!cv) return; Sz2 cs = [cv contentSize]; Rc bo = [cv bounds]; if (cs.h < 10) return;
   if (p->stale || cs.w != p->seen.w || cs.h != p->seen.h || bo.w != p->wide) { p->seen = cs; p->wide = bo.w; double y = cs.h;
     if (p->stale || !p->high) p->high = [p->box systemLayoutSizeFittingSize:(Sz2){ bo.w, 0 } withHorizontalFittingPriority:1000 verticalFittingPriority:50].h; p->stale = 0; [p->box setFrame:(Rc){ 0, y, bo.w, p->high }]; In i = [cv contentInset]; double b = p->base + y + p->high - cs.h + 24; if (i.b != b) { i.b = b; [cv setContentInset:i]; } }
@@ -215,23 +278,26 @@ static id titleOf(id vc) { id t = [[vc navigationItem] title]; if (![t length]) 
 #ifdef DBG
 // On folders of the test's own only
 static void trial(void *x) { id t = @"/private/var/tmp/fxst/0000000000000000"; if (!there(t)) return; struct app *a = calloc(1, sizeof *a); a->ident = @"fx.test"; a->bundle = @"/private/var/tmp/fxst/App.app"; a->data = [[t stringByAppendingPathComponent:@"data"] retain]; a->plugs = [C(NSMutableArray) new]; a->groups = [C(NSMutableArray) new]; a->gids = [C(NSMutableArray) new]; a->shared = [C(NSMutableArray) new]; a->misc = [C(NSMutableArray) new]; a->kin = [C(NSMutableArray) new];
-  [a->groups addObject:[t stringByAppendingPathComponent:@"group"]]; [a->gids addObject:@"group.fx"]; [a->shared addObject:[t stringByAppendingPathComponent:@"shared"]]; [a->misc addObject:[t stringByAppendingPathComponent:@"misc.plist"]]; struct job *j = calloc(1, sizeof *j); j->a = a; j->what = there([t stringByAppendingPathComponent:@"all"]) ? 1 : 0; j->extra = [C(NSMutableArray) new]; [j->extra addObject:@"D/Documents/pick"]; [j->extra addObject:@"G:group.fx/Library/one"];
+  [a->groups addObject:[t stringByAppendingPathComponent:@"group"]]; [a->gids addObject:@"group.fx"]; [a->shared addObject:[t stringByAppendingPathComponent:@"shared"]]; [a->misc addObject:[t stringByAppendingPathComponent:@"misc.plist"]]; struct job *j = calloc(1, sizeof *j); j->a = a; j->what = there([t stringByAppendingPathComponent:@"all"]) ? 1 : 0; j->cache = 1; j->tmp = 1; j->logs = 1; j->extra = [C(NSMutableArray) new]; [j->extra addObject:@"D:fx.test/Documents/pick"]; [j->extra addObject:@"G:group.fx/Library/one"];
   [a->plugs addObject:[t stringByAppendingPathComponent:@"plug"]]; { void (*sv)(id, id, id, id, id, id) = dlsym((void *)-2, "_CFPreferencesSetValueWithContainer"); signed char (*sy)(id, id, id, id) = dlsym((void *)-2, "_CFPreferencesSynchronizeWithContainer"); id u = @"kCFPreferencesCurrentUser", h = @"kCFPreferencesAnyHost"; sv(@"old", @"v", @"fx.test", u, h, a->data); sy(@"fx.test", u, h, a->data); usleep(2500000); lg("prefs before", [[C(NSDictionary) dictionaryWithContentsOfFile:[a->data stringByAppendingPathComponent:@"Library/Preferences/fx.test.plist"]] description], 0, 0, 0);
   clearing(j); lg("trial", j->err, 0, 0, freed * 100 + failed); usleep(2000000); sv(@"new", @"v", @"fx.test", u, h, a->data); sy(@"fx.test", u, h, a->data); usleep(2500000); lg("prefs after", [[C(NSDictionary) dictionaryWithContentsOfFile:[a->data stringByAppendingPathComponent:@"Library/Preferences/fx.test.plist"]] description], 0, 0, 0); } }
 #endif
-static struct page *fresh(id vc) { struct page *p = calloc(1, sizeof *p); p->vc = [vc retain]; if (cur) { if (cur->cv) [cur->box removeFromSuperview]; [cur->vc release]; [cur->cv release]; [cur->tv release]; } cur = p; // old records stay: a reply on its way may still use them
+static struct page *fresh(id vc) { struct page *p = calloc(1, sizeof *p); p->vc = [vc retain]; shownSums = 0; if (cur) { if (cur->cv) [cur->box removeFromSuperview]; [cur->vc release]; [cur->cv release]; [cur->tv release]; } cur = p; // old records stay: a reply on its way may still use them
   id b = p->box = [stack(1, 8) retain]; [b setBackgroundColor:[C(UIColor) systemGroupedBackgroundColor]]; [b setLayoutMargins:(In){ 14, 16, 8, 16 }]; [b setLayoutMarginsRelativeArrangement:1]; [b setTranslatesAutoresizingMaskIntoConstraints:1]; return p; }
 // An app's page: a table of the Preferences framework. The row of buttons takes the place of Delete App.
-static id appOf(id specs) { for (unsigned long i = 0; i < [specs count]; ++i) { id a = [[N(specs, i) properties] objectForKey:@"stStorageApp"]; if (a) return [a appIdentifier]; } return 0; }
-static id (*o_specs)(id, SEL); static id h_specs(id me, SEL c) { id l = o_specs(me, c); if (l && [l isKindOfClass:objc_getClass("NSMutableArray")] && appOf(l)) for (unsigned long i = [l count]; i-- > 1;) if ([[N(l, i) identifier] isEqualToString:@"Delete App"] && ![N(l, i - 1) cellType]) { [l removeObjectAtIndex:i]; [l removeObjectAtIndex:i - 1]; break; } return l; }
+static id appOf(id specs) { id a = stOf(specs); return a ? [a appIdentifier] : 0; }
+// A row of Apple's list of single documents, which are numbered. The list goes with its heading: the folder is among the storage locations.
+static BOOL document(id s) { const char *d = [[s identifier] UTF8String]; if (!d || *d++ != '.' || !*d) return 0; for (; *d; ++d) if (*d < '0' || *d > '9') return 0; return 1; }
+static id (*o_specs)(id, SEL); static id h_specs(id me, SEL c) { id l = o_specs(me, c); if (l && [l isKindOfClass:objc_getClass("NSMutableArray")] && appOf(l)) for (unsigned long i = [l count]; i-- > 1;) { id d = [N(l, i) identifier]; LOGID(d, [N(l, i) cellType]); if (![d isEqualToString:@"Delete App"] && ![d isEqualToString:@"Offload App"] && ![d isEqualToString:@"Reinstall App"]) continue; [l removeObjectAtIndex:i]; if (![N(l, i - 1) cellType]) [l removeObjectAtIndex:--i]; }
+  if (l && [l isKindOfClass:objc_getClass("NSMutableArray")] && appOf(l)) for (unsigned long i = [l count]; i-- > 1;) if (document(N(l, i))) { [l removeObjectAtIndex:i]; if (!document(N(l, i - 1)) && ![N(l, i - 1) cellType]) [l removeObjectAtIndex:--i]; } return l; }
 static void fit(struct page *p) { double w = [p->tv bounds].w; Sz2 z = [p->box systemLayoutSizeFittingSize:(Sz2){ w, 0 } withHorizontalFittingPriority:1000 verticalFittingPriority:50]; [p->box setFrame:(Rc){ 0, 0, w, z.h }]; [p->tv setTableFooterView:p->box]; }
-static void attachApp(id vc) { if (cur && cur->vc == vc) return; id t = [vc table], i = appOf([vc specifiers]), x = i ? [C(LSApplicationProxy) applicationProxyForIdentifier:i] : 0; lg("app", i, 0, 0, t != 0); if (!t || !x) return; struct page *p = fresh(vc); p->tv = [t retain]; p->a = lookAt(x); appPage(p); fit(p); measure(p); }
+static void attachApp(id vc) { if (cur && cur->vc == vc) return; id t = [vc table], i = appOf([vc specifiers]), x = i ? [C(LSApplicationProxy) applicationProxyForIdentifier:i] : 0; lg("app", i, 0, 0, t != 0); if (!t || !x) return; struct page *p = fresh(vc); p->tv = [t retain]; p->a = lookAt(x); moveOld(p->a); appPage(p); fit(p); measure(p); }
 static void attach(id vc) { lg("attach", 0, 0, 0, [[[vc navigationController] viewControllers] count]); if (cur && cur->vc == vc) { cur->stale = 1; return; } id l = [[vc navigationController] viewControllers]; unsigned long n = [l count]; if (n < 2 || N(l, n - 1) != vc) return; static id st, io, sy; if (!st) { st = [word("/System/Library/PreferenceBundles/MobileSlideShowSettings.bundle", @"IPHONE_STORAGE_TITLE", @"Photos") retain]; io = [word("/System/Library/PrivateFrameworks/StorageData.framework", @"CAT_SYSTEM_IOS", @"Localizable") retain]; sy = [word("/System/Library/PrivateFrameworks/StorageData.framework", @"CAT_OTHER", @"Localizable") retain]; }
   id up = titleOf(N(l, n - 2)), t = titleOf(vc); lg("seen", up, t, st, n); if (![up length] || (![up isEqualToString:st] && ![up isEqualToString:@"iPhone Storage"])) return; id cv = list([vc view], 0);  if (!cv || ![t length]) return;
   lg("page", up, t, st, 0); int kind = [t isEqualToString:io] || [t isEqualToString:@"iOS"] ? 1 : [t isEqualToString:sy] || [t isEqualToString:@"System Data"] ? 2 : 0; if (!kind) return;
   struct page *p = fresh(vc); p->cv = [cv retain]; p->base = [cv contentInset].b; id b = p->box;
   if (kind == 1) { id c = card(); struct row *r = &p->r[p->rows++]; row(c, L("Apple Intelligence", "Apple 智能"), 0, @"", @"chevron.right", 0, intelligence, 0, 0, r); long z = 0; id q = models(); for (unsigned long i = 0; i < [q count]; ++i) z += size(N(q, i)); [r->size setText:bytes(z)]; [b addArrangedSubview:c]; }
-  else if (kind == 2) { id c = card(), k = card(); row(c, L("Clean System Data", "清理系统数据"), 0, 0, 0, [C(UIColor) systemRedColor], askClean, 0, 0, 0); [b addArrangedSubview:c]; [b addArrangedSubview:header(L("Storage Locations", "存储位置"))]; [b addArrangedSubview:k]; for (int i = 0; i < 15; ++i) if (there(str(sys[i][2]))) folder(p, k, str(sys[i][zh ? 1 : 0]), str(sys[i][2])); [b addArrangedSubview:footer(L("Library includes Caches, and System Databases includes Logs. The total at the top also counts what Android uses on this phone.", "“资源库”包含系统缓存，“系统数据库”包含日志。最上面的总数还算进了 Android 在这台手机上占用的空间。"))]; }
+  else if (kind == 2) { id c = card(), k = card(); row(c, L("Clean System Data", "清理系统数据"), 0, 0, 0, [C(UIColor) systemRedColor], askClean, 0, 0, 0); [b addArrangedSubview:c]; for (int i = 0; i < 15; ++i) if (there(str(sys[i][2]))) folder(p, k, str(sys[i][zh ? 1 : 0]), str(sys[i][2])); folding(b, L("Storage Locations", "存储位置"), k, footer(L("Library includes Caches, and System Databases includes Logs. The total at the top also counts what Android uses on this phone.", "“资源库”包含系统缓存，“系统数据库”包含日志。最上面的总数还算进了 Android 在这台手机上占用的空间。"))); }
   [cv addSubview:b]; lg("added", 0, 0, 0, [cv numberOfSections]); p->stale = 1; [cv setNeedsLayout]; measure(p); }
 static void again(void *vc) { attach(vc); [(id)vc release]; }
 static void (*o_did)(id, SEL, BOOL); static void h_did(id me, SEL c, BOOL a) { o_did(me, c, a); if (!o_specs) { Class k = objc_getClass("STStorageAppDetailController"); Method m = k ? class_getInstanceMethod(k, @selector(specifiers)) : 0; if (m) o_specs = (void *)method_setImplementation(m, h_specs); }
