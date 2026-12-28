@@ -39,7 +39,7 @@ struct st64 { int dev; unsigned short mode, nlink; unsigned long ino; unsigned u
 #define REG_(m) (((m) & 0170000) == 0100000)
 
 #ifdef DBG
-static void lg(const char *f, id a, id b, id c, long n) { FILE *o = fopen("/var/jb/tmp/st.log", "a"); if (o) { fprintf(o, "%s [%s] [%s] [%s] %ld\n", f, a ? [a UTF8String] : "-", b ? [b UTF8String] : "-", c ? [c UTF8String] : "-", n); fclose(o); } }
+static void lg(const char *f, id a, id b, id c, long n) { FILE *o = fopen("/private/var/tmp/st.log", "a"); if (o) { fprintf(o, "%s [%s] [%s] [%s] %ld\n", f, a ? [a UTF8String] : "-", b ? [b UTF8String] : "-", c ? [c UTF8String] : "-", n); fclose(o); } }
 #else
 #define lg(...)
 #endif
@@ -63,7 +63,7 @@ static void run(id me, SEL c, id sender) { struct tap *t = object_getIndexedIvar
 static id tap(Fn f, void *ctx) { static Class k; if (!k) { k = objc_allocateClassPair(objc_getClass("NSObject"), "iDroidStorageTap", 0); class_addMethod(k, @selector(run:), (IMP)Sgn((void *)run), "v@:@"); objc_registerClassPair(k); } id o = class_createInstance(k, sizeof(struct tap)); struct tap *t = object_getIndexedIvars(o); t->f = f; t->c = ctx; return o; }
 struct blk { void *isa; int flags, r; void *run; void *d; Fn f; void *c; };
 static void called(struct blk *b, id a) { b->f(b->c, a); }
-static void *blk(Fn f, void *c) { static struct { unsigned long r, size; } d = { 0, sizeof(struct blk) }; struct blk *b = calloc(1, sizeof *b); b->isa = dlsym((void *)-2, "_NSConcreteGlobalBlock"); b->flags = 1 << 28; b->d = &d; b->f = f; b->c = c; void *p = (void *)called; __asm__("pacia %0, %1" : "+r"(p) : "r"(&b->run)); b->run = p; return b; }
+static void *blk(Fn f, void *c) { static struct { unsigned long r, size; } d = { 0, sizeof(struct blk) }; struct blk *b = calloc(1, sizeof *b); b->isa = dlsym((void *)-2, "_NSConcreteGlobalBlock"); b->flags = 1 << 28; b->d = &d; b->f = f; b->c = c; void *p = (void *)called; PAC("pacia %0, %1" : "+r"(p) : "r"(&b->run)); b->run = p; return b; }
 
 // Files
 static long sizeOf(char *p, size_t n) { struct st64 st; if (lstat(p, &st)) return 0; long r = st.blocks * 512; if (!DIR_(st.mode)) return r; void *d = opendir(p); if (!d) return r; struct dirent_ *e;
@@ -220,7 +220,7 @@ static void cleaning(void *x) { struct job *j = x; id pool = [C(NSAutoreleasePoo
   [pool release]; dispatch_async_f(dispatch_get_main_queue(), j, finished); }
 static void doClean(void *c, id x) { if (busyNow) return; busyNow = 1; struct job *j = calloc(1, sizeof *j); *j = pendingPlan; pendingPlan.extra = 0; dispatch_async_f(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), j, cleaning); }
 static void askClean(void *c, id x) { struct cl k = cl_load(); id abs = [C(NSMutableArray) array], more = @"";
-  for (unsigned long i = 0; i < [k.items count]; ++i) { id o = N(k.items, i); if ([o hasPrefix:@"/"]) { [abs addObject:o]; more = cat(cat(more, @"\n• "), o); } }
+  for (unsigned long i = 0; i < [k.items count]; ++i) { id o = N(k.items, i); const char *q = [o UTF8String]; if (q && (*q == '/' || (*q && q[1] == ':' && strchr("ITYG", *q)))) { [abs addObject:o]; more = cat(cat(more, @"\n• "), *q == '/' ? o : str(q + 2)); } }
   if (!k.cache && !k.tmp && !k.logs && ![abs count]) { say(L("Nothing to Clear", "没有要清理的内容"), L("Caches, temporary files and logs are turned off in the clean-up list, and no system paths are listed.", "清理配置里关掉了缓存、临时文件和日志，且没有添加系统路径。")); return; }
   id m = L("The following system items are deleted permanently. Databases, downloaded assets and files changed in the last hour stay.\n", "将直接删除以下系统内容。数据库、下载的资源和一小时内改动过的文件会保留。\n");
   if (k.cache) m = cat(m, L("\n• System caches (cache / Caches)", "\n• 系统缓存目录（cache / Caches）"));

@@ -27,7 +27,9 @@ extern int strcmp(const char *,const char *),strncmp(const char *,const char *,u
 #define SC_DIR (SC_FILE|0x100000)
 #define SC_INO(e) ((e)->ino)
 #define SC_NAME(e) ((e)->name)
-#define SC_TIME(s) ((s)->times[2])
+/* the latest of changed, attributes changed and created: a copy keeps the first */
+#define SC_MAX(a,b) ((a)>(b)?(a):(b))
+#define SC_TIME(s) SC_MAX(SC_MAX((s)->times[2],(s)->times[4]),(s)->times[6])
 #else
 #include <sys/stat.h>
 #include <fcntl.h>
@@ -47,7 +49,7 @@ typedef DIR sc_dir;
 #define SC_DIR (SC_FILE|O_DIRECTORY)
 #define SC_INO(e) ((e)->d_ino)
 #define SC_NAME(e) ((e)->d_name)
-#define SC_TIME(s) ((s)->st_mtime)
+#define SC_TIME(s) ((s)->st_mtime>(s)->st_ctime?(s)->st_mtime:(s)->st_ctime)
 #endif
 #define SC_META ".com.apple.mobile_container_manager.metadata.plist"
 #define SC_ISDIR(s) (((s).st_mode&0170000)==0040000)
@@ -58,10 +60,12 @@ typedef struct sc_node {
     const char *name;
     sc_stat st;
 } sc_node;
+struct sc_item;
 typedef struct {
     unsigned failed;
     long freed;
-    int (*pick)(const char *,const sc_stat *);
+    int (*pick)(const char *,const sc_stat *); /* 0 leave, 1 delete, 2 empty the folder but leave it */
+    struct sc_item *(*sift)(sc_node *,struct sc_item *); /* takes out of a listing what has to stay together */
     void (*observed)(int,const char *,void *);
     void *context;
 } sc_result;
@@ -179,6 +183,7 @@ static inline void sc_walk(sc_node *n,sc_result *r,enum sc_mode mode,int depth) 
     if (dir) {
         if (!sc_enter(n)) { r->failed++; return; }
         sc_item *a=sc_list(n,r);
+        if (r->sift) a=r->sift(n,a);
         while (a) {
             sc_item *next=a->next;
             sc_node *child=&a->n;
@@ -186,9 +191,10 @@ static inline void sc_walk(sc_node *n,sc_result *r,enum sc_mode mode,int depth) 
             int keep=mode==SC_DATA && sc_standard(s);
             if (mode==SC_CONTENTS && !strcmp(n->name,"Library") &&
                 (!strcmp(s,"Caches") || !strcmp(s,"Preferences"))) keep=1;
-            if (strcmp(s,SC_META) && (!r->pick || r->pick(s,&child->st))) {
+            int take=!strcmp(s,SC_META)?0:r->pick?r->pick(s,&child->st):1;
+            if (take && (take!=2 || SC_ISDIR(child->st))) {
                 if (r->observed) r->observed(n->fd,s,r->context);
-                sc_walk(child,r,keep?SC_CONTENTS:SC_DELETE,depth+1);
+                sc_walk(child,r,take==2?SC_FILTER:keep?SC_CONTENTS:SC_DELETE,depth+1);
             }
             free(a); a=next;
         }

@@ -1,6 +1,6 @@
 # iStorage
 
-给 iOS“设置 > 通用 > iPhone 储存空间”补上存储管理功能的越狱插件，为 iDroid 而做。
+给 iOS“设置 > 通用 > iPhone 储存空间”补上存储管理功能的越狱插件，适用于已越狱的 iPhone、iPad，以及 iDroid。
 
 ## 功能
 
@@ -19,16 +19,27 @@
 
 ## 安装
 
-装有越狱环境的 iDroid（tiann/iDroid）里，把 `build/` 中的 `.dylib` 和同名 `.plist` 放进 `/var/jb/usr/lib/TweakInject/`，所有者和权限与该目录里的其他插件一致（`.dylib` 为 755，`.plist` 为 644），然后重启 iDroid。删掉这些文件并重启即可卸载。
+用包管理器（Sileo、Zebra 等）安装对应的软件包，然后重启 SpringBoard：
 
-只在 iDroid 上使用和测试过，没有在真 iPhone 上试过。
+| 越狱类型 | 软件包 |
+|---|---|
+| rootless（Dopamine、palera1n rootless、iDroid 等） | `istorage_版本_rootless.deb` |
+| roothide | `istorage_版本_roothide.deb` |
+| rootful（palera1n rootful 等） | `istorage_版本_rootful.deb` |
+
+需要 iOS 15 或更新的系统，以及 ElleKit 或其他能加载插件的环境。库里同时带有 arm64 和 arm64e 两种架构，越狱目录在运行时确定，不写死路径。
+
+也可以手动安装：把 `build/` 中的 `.dylib` 和同名 `.plist` 放进越狱环境的插件目录（iDroid 是 `/var/jb/usr/lib/TweakInject/`），权限分别为 755 和 644。
+
+**目前只在 iDroid（iOS 27）上实际运行过，没有在真机上试过。** 其他系统版本上，系统内部的名称可能不同，个别功能可能不出现。
 
 ## 编译
 
 需要 Linux 或 WSL、Python 3 和 Android NDK（用过 29.0.14206865），不需要苹果的 SDK：
 
 ```sh
-ANDROID_NDK_HOME=/path/to/ndk ./build.sh
+ANDROID_NDK_HOME=/path/to/ndk ./build.sh        # 只编译
+ANDROID_NDK_HOME=/path/to/ndk ./build.sh deb    # 同时生成三种软件包
 ```
 
 `include/` 里是编译用的最小声明，不是苹果的头文件。
