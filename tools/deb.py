@@ -26,14 +26,18 @@ def tar(files):
 
 stamp = int(time.time())
 for kind, (arch, root) in KINDS.items():
+    # Rootless and roothide systems keep tweaks in usr/lib/TweakInject; MobileSubstrate/DynamicLibraries is at most a link to it there.
+    tweaks = root + ('Library/MobileSubstrate/DynamicLibraries' if kind == 'rootful' else 'usr/lib/TweakInject')
+    # A rootless system may load tweaks by itself, with no loader package installed: iDroid does.
+    needs = 'Depends: firmware (>= 15.0)\nRecommends: ellekit | mobilesubstrate' if kind == 'rootless' else 'Depends: firmware (>= 15.0), ellekit | mobilesubstrate'
     files = []
     for l in libs:
         for ext, mode in ('.dylib', 0o755), ('.plist', 0o644):
-            files.append((f'{root}Library/MobileSubstrate/DynamicLibraries/{l}{ext}', open(f'build/{l}{ext}', 'rb').read(), mode))
+            files.append((f'{tweaks}/{l}{ext}', open(f'build/{l}{ext}', 'rb').read(), mode))
     files += [(f'{root}usr/libexec/{p}', open(f'build/{p}', 'rb').read(), 0o755) for p in programs]
     size = sum(len(f[1]) for f in files) // 1024 + 1
     control = (f'Package: com.arlia-etoile.{ident}\nName: {name}\nVersion: {version}\nArchitecture: {arch}\nInstalled-Size: {size}\n'
-               f'Depends: firmware (>= 15.0), ellekit | mobilesubstrate\nMaintainer: Arlia-Etoile\nAuthor: Arlia-Etoile\nSection: Tweaks\nDescription: {about}\n')
+               f'{needs}\nMaintainer: Arlia-Etoile\nAuthor: Arlia-Etoile\nSection: Tweaks\nDescription: {about}\n')
     out = f'build/{ident}_{version}_{kind}.deb'
     with open(out, 'wb') as f:
         f.write(b'!<arch>\n')
