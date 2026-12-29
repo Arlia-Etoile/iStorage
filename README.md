@@ -1,53 +1,83 @@
 # iStorage
 
-[English](README.en.md)
+English | [简体中文](README.zh-CN.md)
 
-给 iOS“设置 > 通用 > iPhone 储存空间”补上存储管理功能的越狱插件，适用于已越狱的 iPhone、iPad，以及 [iDroid](https://github.com/tiann/iDroid)（在 Android 手机上运行的 iOS）。配套插件：[iFile](https://github.com/Arlia-Etoile/iFile)。
+A tweak that adds storage management to Settings > General > iPhone Storage, for jailbroken iPhones and iPads and for [iDroid](https://github.com/tiann/iDroid) (iOS running on an Android phone). It goes with [iFile](https://github.com/Arlia-Etoile/iFile), which is needed to open system folders from here.
 
-## 功能
+**Tested on iDroid with iOS 27.2.1, on a Pixel 8. Not yet tried on an iPhone or iPad.** Names inside iOS differ between versions, so a feature may be missing on others.
 
-- 每个应用的页面：卸载并保留数据（Offload / Reinstall）、存储（Storage）、卸载（Uninstall）合并为一张卡片。
-- 存储二级页：显示应用图标与名称，提供“清理数据”与“清理缓存”两个按钮，下方展示应用大小、用户数据、缓存与总计。按住“清理缓存”可以自选还要清理的目录。
-- 清理配置与 iFile 共用（开启 iCloud 云盘时同步），默认清理应用与系统中的 `cache`/`Caches`、`tmp`、`log`/`logs` 目录，并直接永久删除。清理某个应用时，它会先被关闭，`tmp`、`Library/Caches`、`Library/Logs` 全部清空；应用在别处自建的同名目录里，数据库和一小时内改动过的文件会保留；代码仓库和应用在容器顶层自建的其他文件夹不会进入。
-- 列出应用与系统数据的存储位置（支持收起与展开），点按在“文件”中打开，按住拷贝路径。
-- 系统数据：列出由哪些部分组成，可以清理旧日志、崩溃报告、系统缓存、临时文件以及清理配置中的系统路径。
-- Apple 智能：显示模型的存放位置，可以删除已下载的模型。
+## Features
 
-点按路径打开系统目录需要同时安装 iFile。
+- Offload, Storage and Uninstall in one card on each app's page.
+- A storage page for each app with its sizes, Clear Data and Clear Cache. Touch and hold Clear Cache to choose more folders.
+- Where the app and System Data keep their files: tap to open the folder in Files, touch and hold to copy the path.
+- System Data: what it is made of, and a button that clears old logs, crash reports, caches and temporary files.
+- Apple Intelligence: where its models are kept, and a way to delete them.
 
-## 注意
 
-清除数据会永久删除该应用的文稿、设置和应用组，无法恢复。选择连同共用的应用组一起清除时，共用它们的其他应用也会被关闭。钥匙串里的密码会保留。
+<!-- demo -->
+## Feature by feature
 
-## 安装
+Tested on iDroid with iOS 27.2.1 (Pixel 8). Not yet tried on an iPhone or iPad. Everything below as one document: [iStorage.pdf](docs/iStorage.pdf).
 
-从 [Releases](https://github.com/Arlia-Etoile/iStorage/releases) 下载，或按下面的“编译”自己生成。用包管理器（Sileo、Zebra 等）安装对应的软件包，然后重启 SpringBoard：
+### App page
 
-| 越狱类型 | 软件包 |
+Offload, Storage and Uninstall in one card, and below it every folder the app uses with its size.
+
+<img src="docs/app-page.gif" width="260" alt="App page">
+
+### Clear Data and Clear Cache
+
+Per app, with sizes. Both ask first and delete for good.
+
+<img src="docs/clear.gif" width="260" alt="Clear Data and Clear Cache">
+
+### Open a folder in Files
+
+Tap a location to open it in Files (needs iFile). Touch and hold to copy the path.
+
+<img src="docs/locations.gif" width="260" alt="Open a folder in Files">
+
+### System Data
+
+See what it is made of, and clear old logs, crash reports, caches and temporary files.
+
+<img src="docs/system-data.gif" width="260" alt="System Data">
+
+<!-- /demo -->
+
+## Before you use it
+
+- **Clear Data deletes the app's documents, settings and app groups for good.** Passwords in the keychain stay. If you also clear groups shared with other apps, those apps are closed and lose that data too.
+- **Clear Cache deletes for good.** The app is closed, and its `tmp`, `Library/Caches` and `Library/Logs` are emptied completely. In folders of those names the app made elsewhere, databases and files changed in the last hour stay.
+- If Apple's page lacks something the tweak needs, the page is left as it is.
+
+
+## Install
+
+Get the package from [Releases](https://github.com/Arlia-Etoile/iStorage/releases), or build it, install it with a package manager (Sileo, Zebra) and restart SpringBoard.
+
+| Jailbreak | Package |
 |---|---|
-| rootless（Dopamine、palera1n rootless、iDroid 等） | `istorage_版本_rootless.deb` |
-| roothide | `istorage_版本_roothide.deb` |
-| rootful（palera1n rootful 等） | `istorage_版本_rootful.deb` |
+| rootless (Dopamine, palera1n rootless, iDroid) | `istorage_VERSION_rootless.deb` |
+| roothide | `istorage_VERSION_roothide.deb` |
+| rootful (palera1n rootful) | `istorage_VERSION_rootful.deb` |
 
-需要 iOS 15 或更新的系统，以及 ElleKit 或其他能加载插件的环境。库里同时带有 arm64 和 arm64e 两种架构，越狱目录在运行时确定，不写死路径。
+It needs iOS 15 or later and ElleKit or another tweak loader. The libraries hold both arm64 and arm64e.
 
-也可以手动安装：把 `build/` 中的 `.dylib` 和同名 `.plist` 放进越狱环境的插件目录（iDroid 是 `/var/jb/usr/lib/TweakInject/`），权限分别为 755 和 644。
+## Build
 
-**目前只在 iDroid（iOS 27）上实际运行过，没有在真机上试过。** 其他系统版本上，系统内部的名称可能不同，个别功能可能不出现；应用页面里缺少所需的接口时，保持苹果原来的样子。
-
-## 编译
-
-需要 Linux 或 WSL、Python 3 和 Android NDK（用过 29.0.14206865），不需要苹果的 SDK：
+Linux or WSL, Python 3 and the Android NDK (29.0.14206865 was used); no Apple SDK is needed.
 
 ```sh
-ANDROID_NDK_HOME=/path/to/ndk ./build.sh        # 只编译
-ANDROID_NDK_HOME=/path/to/ndk ./build.sh deb    # 同时生成三种软件包
+ANDROID_NDK_HOME=/path/to/ndk ./build.sh        # libraries only
+ANDROID_NDK_HOME=/path/to/ndk ./build.sh deb    # and the three packages
 ```
 
-清理规则的测试在 iFile 仓库里（`tests/test_clean.c`），两边的 `cleanlist.h` 相同。
+The clean-up rules are tested in iFile's repository (`tests/test_clean.c`); `cleanlist.h` is the same in both.
 
-`include/` 里是编译用的最小声明，不是苹果的头文件。
+`include/` holds the few declarations the build needs. They are not Apple's headers.
 
-## 许可
+## License
 
-Copyright (C) 2026 Arlia-Etoile。GPL-3.0-or-later，见 `LICENSE`。
+Copyright (C) 2026 Arlia-Etoile. GPL-3.0-or-later, see `LICENSE`.
