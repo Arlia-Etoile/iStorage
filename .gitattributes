@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.7z binary
+*.rar binary
+*.zst binary

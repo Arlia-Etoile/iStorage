@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include <stddef.h>
 long recv(int,void*,size_t,int),send(int,const void*,size_t,int); int setsockopt(int,int,int,const void*,unsigned);

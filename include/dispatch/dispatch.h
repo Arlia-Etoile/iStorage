@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include <stdint.h>
 typedef struct dq* dispatch_queue_t; typedef void(*dispatch_function_t)(void*);

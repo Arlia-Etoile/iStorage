@@ -6,6 +6,8 @@ ident, name, about, *rest = sys.argv[1:]
 cut = rest.index('--')
 libs, programs = rest[:cut], rest[cut + 1:]
 version = open('VERSION').read().strip()
+HOME = f'https://github.com/Arlia-Etoile/{name}'
+NOTE = 'Clean-up and clearing delete for good. Only run on iDroid (iOS 27) so far, not yet on an iPhone or iPad.'
 KINDS = {'rootless': ('iphoneos-arm64', 'var/jb/'), 'roothide': ('iphoneos-arm64e', ''), 'rootful': ('iphoneos-arm', '')}
 
 def tar(files):
@@ -35,9 +37,11 @@ for kind, (arch, root) in KINDS.items():
         for ext, mode in ('.dylib', 0o755), ('.plist', 0o644):
             files.append((f'{tweaks}/{l}{ext}', open(f'build/{l}{ext}', 'rb').read(), mode))
     files += [(f'{root}usr/libexec/{p}', open(f'build/{p}', 'rb').read(), 0o755) for p in programs]
+    notice = f'{name}\nCopyright (C) 2026 Arlia-Etoile\nLicense: GPL-3.0-or-later, https://www.gnu.org/licenses/gpl-3.0.html\nSource: {HOME}\n'
+    files.append((f'{root}usr/share/doc/com.arlia-etoile.{ident}/copyright', notice.encode(), 0o644))
     size = sum(len(f[1]) for f in files) // 1024 + 1
     control = (f'Package: com.arlia-etoile.{ident}\nName: {name}\nVersion: {version}\nArchitecture: {arch}\nInstalled-Size: {size}\n'
-               f'{needs}\nMaintainer: Arlia-Etoile\nAuthor: Arlia-Etoile\nSection: Tweaks\nDescription: {about}\n')
+               f'{needs}\nMaintainer: Arlia-Etoile\nAuthor: Arlia-Etoile\nSection: Tweaks\nHomepage: {HOME}\nDescription: {about}\n {NOTE}\n')
     out = f'build/{ident}_{version}_{kind}.deb'
     with open(out, 'wb') as f:
         f.write(b'!<arch>\n')

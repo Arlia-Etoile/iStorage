@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Builds the libraries into build/, and packages for each kind of jailbreak with "./build.sh deb". Needs Linux (or WSL), Python 3 and the
 # Android NDK, whose clang and lld can make iOS libraries; no Apple SDK is used. Set ANDROID_NDK_HOME to the NDK's folder.
 set -euo pipefail

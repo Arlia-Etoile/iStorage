@@ -148,7 +148,7 @@ static int cl_trace(const char *n, const sc_stat *s) { // /private/var/db/diagno
   if (SC_ISDIR(*s)) return strcmp(n, "timesync") != 0;
   if ((s->st_mode & 0170000) != 0100000) return 0;
   size_t l = strlen(n);
-  return l > 8 && !strcmp(n + l - 8, ".tracev3") && cl_now - SC_TIME(s) > 600;
+  return l > 8 && !strcmp(n + l - 8, ".tracev3") && cl_now - SC_TIME(s) > 3600;
 }
 
 struct cl_empty_ctx { int (*pick)(const char *, const sc_stat *); };
@@ -189,25 +189,44 @@ static int cl_skip_any(const char *n) {
   for (unsigned i = 0; i < sizeof no / sizeof *no; ++i) if (!strcmp(n, no[i])) return 1;
   return 0;
 }
+// An app's container: what iOS puts there is looked through. Any other folder at its top is of the app's own making, and may well hold the
+// user's files under any name, as "File Provider Storage" (On My iPhone) does.
 static int cl_skip_box(const char *name, int depth) {
-  return depth == 0 && !strcmp(name, "File Provider Storage"); // "On My iPhone" user files
+  return depth == 0 && !cl_dir_kind(name) && strcmp(name, "Library") && strcmp(name, "SystemData") && strcmp(name, "Documents");
 }
+static int cl_skip_sys(const char *name, int depth) { return depth == 0 && !strcmp(name, "File Provider Storage"); } // a service's container
 static int cl_skip_lib(const char *name, int depth) {
   static const char *const no[] = { "SpringBoard", "iDroidClean", "Mail", "SMS", "AddressBook", "Calendar", "Notes", "CallHistoryDB", "Voicemail" };
   if (depth == 0) for (unsigned i = 0; i < sizeof no / sizeof *no; ++i) if (!strcmp(name, no[i])) return 1;
   return 0;
 }
 static int cl_skips(const char *s, int depth, cl_skip_fn skip, int docs) {
-  return cl_skip_any(s) || (skip && skip(s, depth)) || (skip == cl_skip_box && !depth && !docs && !strcmp(s, "Documents"));
+  return cl_skip_any(s) || (skip && skip(s, depth)) || ((skip == cl_skip_box || skip == cl_skip_sys) && !depth && !docs && !strcmp(s, "Documents"));
+}
+// A folder that is somebody's work as a whole, whatever its parts are called: a repository, or the file system of a Linux an app runs.
+static int cl_whole(const sc_item *l) {
+  int bare = 0, os = 0;
+  for (; l; l = l->next) {
+    const char *s = l->n.name;
+    if (!strcmp(s, ".git") || !strcmp(s, ".hg") || !strcmp(s, ".svn")) return 1;
+    bare |= !strcmp(s, "HEAD") ? 1 : !strcmp(s, "objects") ? 2 : !strcmp(s, "refs") ? 4 : 0;
+    os |= !strcmp(s, "bin") ? 1 : !strcmp(s, "etc") ? 2 : !strcmp(s, "usr") ? 4 : 0;
+  }
+  return bare == 7 || os == 7;
+}
+// Clearing one app that was closed first may take all of its tmp, Library/Caches and Library/Logs. Folders found by their name alone, further
+// down, are always gone through with care.
+static int (*cl_pick_at(const sc_node *n, int depth, int (*pick)(const char *, const sc_stat *)))(const char *, const sc_stat *) {
+  return pick == cl_spare && depth && !(depth == 1 && !strcmp(n->name, "Library")) ? cl_old : pick;
 }
 static void cl_scan_walk(sc_node *n, sc_result *r, const struct cl_scan_ctx *c, int depth) {
   if (!c->flags || depth >= c->max_depth || !SC_ISDIR(n->st) || !sc_live(n)) return;
   if (!sc_enter(n)) { r->failed++; return; }
-  sc_item *a = sc_list(n, r);
+  sc_item *a = sc_list(n, r); int whole = cl_whole(a);
   while (a) {
     sc_item *next = a->next; sc_node *child = &a->n; const char *s = child->name;
-    if (SC_ISDIR(child->st) && !cl_skips(s, depth, c->skip, c->docs)) {
-      if (cl_dir_kind(s) & c->flags) { struct cl_empty_ctx e = { c->pick }; cl_empty_cb(child, r, &e); }
+    if (!whole && SC_ISDIR(child->st) && !cl_skips(s, depth, c->skip, c->docs)) {
+      if (cl_dir_kind(s) & c->flags) { struct cl_empty_ctx e = { cl_pick_at(n, depth, c->pick) }; cl_empty_cb(child, r, &e); }
       else cl_scan_walk(child, r, c, depth + 1);
     }
     free(a); a = next;
@@ -223,6 +242,7 @@ static void cl_scan_rel(sc_node *b, const char *rel, int flags, int (*pick)(cons
 static void cl_scan_container(const char *p, int flags, int (*pick)(const char *, const sc_stat *), sc_result *r) {
   sc_node b;
   if (!flags || !p || !cl_starts(p, "/private/var/") || strlen(p) > 1010 || !sc_base(&b, CL_VAR)) return;
+  cl_now = time(0) + CL_AHEAD;
   cl_scan_rel(&b, p + 13, flags, pick, cl_skip_box, cl_docs(p), r);
   close(b.fd);
 }
@@ -240,9 +260,9 @@ static void cl_scan_group_cb(sc_node *n, sc_result *r, void *x) {
   }
   close(n->fd);
 }
-static void cl_scan_group(sc_node *b, const char *rel, int flags, int (*pick)(const char *, const sc_stat *), sc_result *r) {
+static void cl_scan_group(sc_node *b, const char *rel, int flags, int (*pick)(const char *, const sc_stat *), cl_skip_fn skip, sc_result *r) {
   if (!flags) return;
-  struct cl_scan_ctx ctx = { flags, CL_DEEP, pick, cl_skip_box, 0, rel };
+  struct cl_scan_ctx ctx = { flags, CL_DEEP, pick, skip, 0, rel };
   sc_path(b, rel, 1, r, cl_scan_group_cb, &ctx);
 }
 
@@ -266,10 +286,10 @@ struct cl_size_ctx { int flags, max_depth; cl_skip_fn skip; int docs; long total
 static void cl_size_walk(sc_node *n, struct cl_size_ctx *c, int depth) {
   if (!c->flags || depth >= c->max_depth || !SC_ISDIR(n->st) || !sc_live(n) || !sc_enter(n)) return;
   sc_result dummy = { 0 };
-  sc_item *a = sc_list(n, &dummy);
+  sc_item *a = sc_list(n, &dummy); int whole = cl_whole(a);
   while (a) {
     sc_item *next = a->next; sc_node *child = &a->n; const char *s = child->name;
-    if (SC_ISDIR(child->st) && !cl_skips(s, depth, c->skip, c->docs)) {
+    if (!whole && SC_ISDIR(child->st) && !cl_skips(s, depth, c->skip, c->docs)) {
       if (cl_dir_kind(s) & c->flags) c->total += cl_tree_size(child, 0);
       else if (depth + 1 < c->max_depth) cl_size_walk(child, c, depth + 1);
     }
@@ -321,7 +341,7 @@ static void cl_clean_system(int cache, int tmp, int logs, sc_result *r) {
     "containers/Shared/SystemGroup"
   };
   for (unsigned i = 0; i < sizeof sys_groups / sizeof *sys_groups; ++i)
-    cl_scan_group(&b, sys_groups[i], flags, cl_old, r);
+    cl_scan_group(&b, sys_groups[i], flags, cl_old, cl_skip_sys, r);
   close(b.fd);
   // the jailbreak's own
   char jb[1400];
@@ -348,7 +368,7 @@ static void cl_clean_all_apps(int cache, int tmp, int logs, sc_result *r) {
     "mobile/Containers/Shared/AppGroup"
   };
   for (unsigned i = 0; i < sizeof app_groups / sizeof *app_groups; ++i)
-    cl_scan_group(&b, app_groups[i], flags, cl_old, r);
+    cl_scan_group(&b, app_groups[i], flags, cl_old, cl_skip_box, r);
   close(b.fd);
 }
 

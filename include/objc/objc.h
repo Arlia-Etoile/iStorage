@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 typedef struct objc_class *Class; struct objc_object { Class isa; }; typedef struct objc_object *id; typedef struct objc_selector *SEL; typedef void (*IMP)(void); typedef _Bool BOOL;
 #define YES ((BOOL)1)
