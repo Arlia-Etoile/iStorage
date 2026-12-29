@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """fat.py OUT ARM64 ARM64E: one library for both kinds of processor. Both parts come out of the linker as arm64; the second is marked arm64e
 here, for the system's own programs load nothing else, and the checksum of its first page is put right."""
 import hashlib, struct, sys

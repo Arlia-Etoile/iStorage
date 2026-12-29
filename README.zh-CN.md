@@ -81,4 +81,9 @@ ANDROID_NDK_HOME=/path/to/ndk ./build.sh deb    # 同时生成三种软件包
 
 ## 许可
 
-Copyright (C) 2026 Arlia-Etoile。GPL-3.0-or-later，见 `LICENSE`。
+Copyright (C) 2026 Arlia-Etoile。采用 [PolyForm Noncommercial License 1.0.0](LICENSE)：
+
+- **个人使用和其他非商业用途免费。** 可以修改，也可以按同样的条款分享，请保留 `LICENSE` 和 `NOTICE`。
+- **商业使用需要付费授权。** 请[提交 issue](https://github.com/Arlia-Etoile/iStorage/issues) 联系。
+
+源代码公开，但这不是开源许可证。2026 年 12 月 30 日之前发布的版本仍按 GPL-3.0-or-later 授权。

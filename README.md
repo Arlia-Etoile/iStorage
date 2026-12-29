@@ -80,4 +80,9 @@ The clean-up rules are tested in iFile's repository (`tests/test_clean.c`); `cle
 
 ## License
 
-Copyright (C) 2026 Arlia-Etoile. GPL-3.0-or-later, see `LICENSE`.
+Copyright (C) 2026 Arlia-Etoile. [PolyForm Noncommercial License 1.0.0](LICENSE):
+
+- **Free** for personal and any other noncommercial use. You may change it and pass it on under the same terms; keep `LICENSE` and `NOTICE` with it.
+- **Commercial use needs a paid license.** [Open an issue](https://github.com/Arlia-Etoile/iStorage/issues) to ask for one.
+
+The source is public, but this is not an open source license. Versions released before 30 December 2026 stay under GPL-3.0-or-later.

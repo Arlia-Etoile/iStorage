@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // What to clear: one list for iFile and iStorage. It is kept in one file, and in iCloud Drive as well when that is
 // set up; the newer of the two counts. This header is the same in both projects.
 // A place in an app's container is kept as the app and the path inside, so that it means the same on another device:

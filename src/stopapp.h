@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Ends an app and its extensions, and says whether they are gone. An iOS program that is not
 // root sees only itself in the list of processes, so RunningBoard and FrontBoard are asked.
 #pragma once

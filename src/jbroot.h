@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // The folder this jailbreak keeps its files in: "/var/jb" for a rootless one, "" for one on the system volume, a folder with a random name
 // for roothide. It is read off the path this library was loaded from.
 #pragma once

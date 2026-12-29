@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // What Files must leave as it is: what iOS starts from. The Android folders below /private/var/idroid are the exception.
 #pragma once
 #define ANDROID "/private/var/idroid/android"

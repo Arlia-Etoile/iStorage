@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 #pragma once
 /* Include before use with _GNU_SOURCE on Linux. All descriptors belong to
    the current operation. The caller supplies a trusted, stable base. */

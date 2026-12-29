@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // The preferences service keeps what it read, and writes it back after the file is deleted. So the
 // values are taken out through the service itself, and the file is deleted after that.
 #pragma once

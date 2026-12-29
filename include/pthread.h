@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 #pragma once
 typedef struct{long sig;char o[56];} pthread_mutex_t;
 #define PTHREAD_MUTEX_INITIALIZER {0x32AAABA7,{0}}

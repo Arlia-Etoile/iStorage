@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Settings > General > iPhone Storage: offload, storage and uninstall for each app in one row, with clearing its data or cache on a page of its
 // own; where the app keeps its files (a tap opens the folder in Files), what System Data is made of with a clean button, and Apple Intelligence's models under iOS.
 #import <Foundation/Foundation.h>

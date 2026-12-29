@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """deb.py ID NAME DESCRIPTION LIBRARY... -- PROGRAM...: packages of build/ for the three ways a jailbreak lays out its files."""
 import gzip, io, sys, tarfile, time
 
@@ -37,7 +37,7 @@ for kind, (arch, root) in KINDS.items():
         for ext, mode in ('.dylib', 0o755), ('.plist', 0o644):
             files.append((f'{tweaks}/{l}{ext}', open(f'build/{l}{ext}', 'rb').read(), mode))
     files += [(f'{root}usr/libexec/{p}', open(f'build/{p}', 'rb').read(), 0o755) for p in programs]
-    notice = f'{name}\nCopyright (C) 2026 Arlia-Etoile\nLicense: GPL-3.0-or-later, https://www.gnu.org/licenses/gpl-3.0.html\nSource: {HOME}\n'
+    notice = f'{name}\nRequired Notice: Copyright (C) 2026 Arlia-Etoile ({HOME})\nLicense: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0\nFree for noncommercial use. Commercial use needs a paid license: {HOME}/issues\nSource: {HOME}\n'
     files.append((f'{root}usr/share/doc/com.arlia-etoile.{ident}/copyright', notice.encode(), 0o644))
     size = sum(len(f[1]) for f in files) // 1024 + 1
     control = (f'Package: com.arlia-etoile.{ident}\nName: {name}\nVersion: {version}\nArchitecture: {arch}\nInstalled-Size: {size}\n'
